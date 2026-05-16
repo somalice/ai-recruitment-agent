@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能招聘系统 - 智能问答与简历筛选</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI智能招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="#consult" class="nav-link active">💬 招聘咨询</a>
+                <a href="#resume" class="nav-link">📄 简历筛选</a>
+                <a href="#about" class="nav-link">ℹ️ 关于系统</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="container">
+        <section class="hero" id="hero">
+            <h1 class="hero-title">🚀 欢迎使用 AI 智能招聘系统</h1>
+            <p class="hero-subtitle">融合 DeepSeek 大语言模型与 RAG 知识库，为您提供专业的招聘咨询和简历筛选服务</p>
+            <div class="hero-features">
+                <div class="hero-feature">
+                    <span class="feature-icon">💬</span>
+                    <span>智能问答</span>
+                </div>
+                <div class="hero-feature">
+                    <span class="feature-icon">📊</span>
+                    <span>简历评分</span>
+                </div>
+                <div class="hero-feature">
+                    <span class="feature-icon">🎯</span>
+                    <span>精准匹配</span>
+                </div>
+            </div>
+        </section>
+
+        <div class="main-content">
+            <section class="card" id="consult">
+                <div class="card-header">
+                    <div class="card-icon">💬</div>
+                    <div class="card-title-wrapper">
+                        <h2 class="card-title">AI 招聘咨询</h2>
+                        <p class="card-subtitle">基于 RAG 知识库的智能问答系统</p>
+                    </div>
+                </div>
+
+                <form id="chatForm" class="unified-form">
+                    <div class="form-group">
+                        <label class="form-label" for="chatQuestion">
+                            <span class="label-icon">❓</span>
+                            请输入您的问题
+                        </label>
+                        <textarea
+                            id="chatQuestion"
+                            class="form-input form-textarea"
+                            placeholder="例如：如何面试Python开发工程师？面试流程是怎样的？"
+                            maxlength="500"
+                        ></textarea>
+                        <div class="input-hint">
+                            <span id="chatCharCount">0</span> / 500 字符
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="clearChat()">
+                            <span>🗑️</span> 清空
+                        </button>
+                        <button type="submit" id="chatBtn" class="btn btn-primary">
+                            <span>🚀</span> 发送问题
+                        </button>
+                    </div>
+                </form>
+
+                <div id="chatLoading" class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">AI 正在分析您的问题...</div>
+                </div>
+
+                <div id="chatError" class="error-message"></div>
+
+                <div id="chatResult" class="result-section">
+                    <div class="result-header">
+                        <span class="result-icon">💡</span>
+                        <h3 class="result-title">AI 回答</h3>
+                    </div>
+                    <div id="chatAnswer" class="chat-result"></div>
+                </div>
+            </section>
+
+            <section class="card" id="resume">
+                <div class="card-header">
+                    <div class="card-icon">📄</div>
+                    <div class="card-title-wrapper">
+                        <h2 class="card-title">AI 简历筛选</h2>
+                        <p class="card-subtitle">智能分析简历与岗位匹配度</p>
+                    </div>
+                </div>
+
+                <form id="resumeForm" class="unified-form">
+                    <div class="form-group">
+                        <label class="form-label" for="targetPosition">
+                            <span class="label-icon">🎯</span>
+                            目标岗位
+                        </label>
+                        <input
+                            type="text"
+                            id="targetPosition"
+                            class="form-input"
+                            placeholder="例如：Python 后端开发工程师"
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="resumeContent">
+                            <span class="label-icon">📝</span>
+                            简历内容
+                        </label>
+                        <textarea
+                            id="resumeContent"
+                            class="form-input form-textarea"
+                            placeholder="请粘贴候选人简历内容..."
+                            maxlength="5000"
+                        ></textarea>
+                        <div class="input-hint">
+                            <span id="resumeCharCount">0</span> / 5000 字符
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="clearResume()">
+                            <span>🗑️</span> 清空
+                        </button>
+                        <button type="submit" id="resumeBtn" class="btn btn-primary">
+                            <span>📊</span> 分析简历
+                        </button>
+                    </div>
+                </form>
+
+                <div id="resumeLoading" class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">AI 正在深度分析简历...</div>
+                </div>
+
+                <div id="resumeError" class="error-message"></div>
+
+                <div id="resumeResult" class="result-section">
+                    <div class="score-display">
+                        <div class="score-ring">
+                            <div class="score-value" id="scoreValue">0</div>
+                        </div>
+                        <div class="score-label">综合评分</div>
+                    </div>
+
+                    <div class="result-grid">
+                        <div class="result-item">
+                            <div class="result-item-title">
+                                <span class="result-item-icon">✅</span>
+                                匹配技能
+                            </div>
+                            <div class="result-item-content">
+                                <div id="matchedSkills" class="skills-list"></div>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-item-title">
+                                <span class="result-item-icon">⭐</span>
+                                候选人优势
+                            </div>
+                            <div class="result-item-content">
+                                <ul id="advantages" class="styled-list"></ul>
+                            </div>
+                        </div>
+
+                        <div class="result-item">
+                            <div class="result-item-title">
+                                <span class="result-item-icon">⚠️</span>
+                                有待提高
+                            </div>
+                            <div class="result-item-content">
+                                <ul id="disadvantages" class="styled-list"></ul>
+                            </div>
+                        </div>
+
+                        <div class="result-item result-item-full">
+                            <div class="result-item-title">
+                                <span class="result-item-icon">💡</span>
+                                推荐建议
+                            </div>
+                            <div id="recommendation" class="recommendation-box"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="about-section" id="about">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">ℹ️</div>
+                    <div class="card-title-wrapper">
+                        <h2 class="card-title">关于系统</h2>
+                        <p class="card-subtitle">系统架构与技术说明</p>
+                    </div>
+                </div>
+
+                <div class="about-content">
+                    <div class="about-item">
+                        <h3>🎯 核心功能</h3>
+                        <ul>
+                            <li><strong>AI 招聘咨询</strong>：基于 RAG 知识库的智能问答，可回答招聘流程、面试技巧等问题</li>
+                            <li><strong>AI 简历筛选</strong>：对候选人简历进行深度分析，提供评分、优势劣势分析及录用建议</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-item">
+                        <h3>🔧 技术架构</h3>
+                        <ul>
+                            <li><strong>后端框架</strong>：Flask + Python</li>
+                            <li><strong>AI 能力</strong>：DeepSeek 大语言模型</li>
+                            <li><strong>知识库</strong>：RAG（检索增强生成）+ FAISS 向量数据库</li>
+                            <li><strong>前端</strong>：原生 HTML + CSS + JavaScript（无框架依赖）</li>
+                        </ul>
+                    </div>
+
+                    <div class="about-item">
+                        <h3>📦 项目结构</h3>
+                        <pre class="code-block">ai-recruitment-agent/
+├── app.py                 # Flask 主程序
+├── api/                   # API 接口层
+│   ├── chat_api.py        # 招聘咨询接口
+│   └── resume_api.py      # 简历筛选接口
+├── services/              # 业务逻辑层
+│   ├── deepseek_service.py
+│   ├── rag_service.py
+│   └── resume_service.py
+├── knowledge/             # RAG 知识库
+│   └── recruit_knowledge.txt
+├── templates/              # 前端页面
+│   └── index.html
+└── static/                 # 静态资源
+    ├── style.css
+    └── main.js</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>© 2026 AI智能招聘系统 · 基于 Flask & DeepSeek 构建</p>
+                <p class="footer-tech">技术栈：Python · Flask · LangChain · DeepSeek API · RAG</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>

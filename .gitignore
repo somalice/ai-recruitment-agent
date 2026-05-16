@@ -1,0 +1,51 @@
+# Environment variables - CRITICAL: Never commit API keys!
+.env
+.env.local
+.env.*.local
+.env.example
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.cache
+test_result.json
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# FAISS database files (local vector store)
+faiss_index/
