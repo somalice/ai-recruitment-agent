@@ -20,11 +20,15 @@ app.config['JSON_SORT_KEYS'] = False
 
 # 导入并注册 Blueprint（统一使用 url_prefix）
 # 注意：Blueprint 导入时不会触发服务初始化（已改为延迟初始化）
-from api.chat_api import chat_bp
+from api.chat_api import consult_bp
 from api.resume_api import resume_bp
 
-app.register_blueprint(chat_bp, url_prefix='/api')
+# 注册 Blueprint 并打印日志
+app.register_blueprint(consult_bp, url_prefix='/api/consult')
+print("✅ consult_bp 已注册到 /api/consult")
+
 app.register_blueprint(resume_bp, url_prefix='/api/resume')
+print("✅ resume_bp 已注册到 /api/resume")
 
 @app.route('/')
 def index():

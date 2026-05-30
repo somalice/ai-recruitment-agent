@@ -9,7 +9,7 @@ AI招聘咨询接口模块
 from flask import Blueprint, request, jsonify
 
 # 创建蓝图对象，用于组织路由
-chat_bp = Blueprint('chat', __name__)
+consult_bp = Blueprint('consult', __name__)
 
 # 延迟初始化服务（避免在debug reloader时重复初始化）
 _ai_service = None
@@ -33,7 +33,7 @@ def get_rag_service():
 
 # ==================== 招聘咨询接口 ====================
 
-@chat_bp.route('/chat', methods=['POST'])
+@consult_bp.route('/chat', methods=['POST'])
 def chat():
     """
     AI招聘咨询接口
@@ -103,7 +103,7 @@ def chat():
             'error': error_msg
         }), 500
 
-@chat_bp.route('/chat/hello', methods=['GET'])
+@consult_bp.route('/chat/hello', methods=['GET'])
 def hello():
     """
     测试接口 - 返回欢迎信息
@@ -111,7 +111,7 @@ def hello():
     return jsonify({
         'success': True,
         'message': '欢迎使用AI招聘咨询服务！',
-        'usage': 'POST /api/chat 发送问题获取AI回答',
+        'usage': 'POST /api/consult/chat 发送问题获取AI回答',
         'features': [
             'RAG知识库检索',
             'DeepSeek AI回答',
@@ -119,7 +119,7 @@ def hello():
         ]
     })
 
-@chat_bp.route('/chat/search', methods=['POST'])
+@consult_bp.route('/chat/search', methods=['POST'])
 def search_knowledge():
     """
     知识库检索接口（用于调试）
