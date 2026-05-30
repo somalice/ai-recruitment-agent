@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI招聘咨询 - AI智能招聘系统</title>
+    <link rel="stylesheet" href="/static/consult.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="nav">
+                <a href="/" class="nav-link">🏠 首页</a>
+                <a href="/consult" class="nav-link active">💬 招聘咨询</a>
+                <a href="/resume" class="nav-link">📄 简历筛选</a>
+            </div>
+            <h1 class="title">💬 AI招聘咨询系统</h1>
+            <p class="subtitle">基于 RAG 知识库的智能问答，为您解答招聘相关问题</p>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-icon">❓</div>
+                    <div class="card-title-wrapper">
+                        <h2 class="card-title">提问咨询</h2>
+                        <p class="card-subtitle">输入您关于招聘流程、面试技巧等问题</p>
+                    </div>
+                </div>
+
+                <form id="consultForm" class="unified-form">
+                    <div class="form-group">
+                        <label class="form-label" for="consultQuestion">
+                            <span class="label-icon">💭</span>
+                            请输入您的问题
+                        </label>
+                        <textarea
+                            id="consultQuestion"
+                            class="form-input form-textarea"
+                            placeholder="例如：如何面试Python开发工程师？面试流程是怎样的？有哪些注意事项？"
+                            maxlength="500"
+                        ></textarea>
+                        <div class="input-hint">
+                            <span id="consultCharCount">0</span> / 500 字符
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="clearConsult()">
+                            <span>🗑️</span> 清空
+                        </button>
+                        <button type="submit" id="consultBtn" class="btn btn-primary">
+                            <span>🚀</span> 发送问题
+                        </button>
+                    </div>
+                </form>
+
+                <div id="consultLoading" class="loading">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">AI 正在分析您的问题...</div>
+                </div>
+
+                <div id="consultError" class="error-message"></div>
+
+                <div id="consultResult" class="result-section">
+                    <div class="result-header">
+                        <span class="result-icon">💡</span>
+                        <h3 class="result-title">AI 回答</h3>
+                    </div>
+                    <div id="consultAnswer" class="chat-result"></div>
+                </div>
+            </section>
+
+            <!-- 常见问题 -->
+            <section class="card">
+                <div class="card-header">
+                    <div class="card-icon">📚</div>
+                    <div class="card-title-wrapper">
+                        <h2 class="card-title">常见问题示例</h2>
+                        <p class="card-subtitle">点击即可自动填入问题</p>
+                    </div>
+                </div>
+
+                <div class="faq-list">
+                    <div class="faq-item" onclick="fillQuestion('如何面试Python开发工程师？')">
+                        <div class="faq-icon">🐍</div>
+                        <div class="faq-content">
+                            <h4>如何面试Python开发工程师？</h4>
+                            <p>了解面试Python开发的关键技能和流程</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="fillQuestion('招聘流程一般包括哪些步骤？')">
+                        <div class="faq-icon">📋</div>
+                        <div class="faq-content">
+                            <h4>招聘流程一般包括哪些步骤？</h4>
+                            <p>标准招聘流程的各个阶段</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="fillQuestion('如何评估候选人的技术能力？')">
+                        <div class="faq-icon">📊</div>
+                        <div class="faq-content">
+                            <h4>如何评估候选人的技术能力？</h4>
+                            <p>技术评估的方法和标准</p>
+                        </div>
+                    </div>
+
+                    <div class="faq-item" onclick="fillQuestion('试用期应该如何考核新员工？')">
+                        <div class="faq-icon">📈</div>
+                        <div class="faq-content">
+                            <h4>试用期应该如何考核新员工？</h4>
+                            <p>试用期评估指标和注意事项</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>AI智能招聘系统 v2.0 | 基于 DeepSeek API 构建</p>
+        </footer>
+    </div>
+
+    <script src="/static/consult.js"></script>
+</body>
+</html>

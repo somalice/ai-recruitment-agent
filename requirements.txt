@@ -26,5 +26,6 @@ sentence-transformers==5.5.0
 # API请求
 requests==2.31.0
 
-# 可选：用于简历解析
+# 简历解析相关
 pdfplumber==0.10.2
+python-docx==0.8.11

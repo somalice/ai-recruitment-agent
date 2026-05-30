@@ -8,16 +8,28 @@ AI招聘咨询接口模块
 # 导入Flask蓝图和请求处理模块
 from flask import Blueprint, request, jsonify
 
-# 导入AI服务模块
-from services.deepseek_service import DeepSeekService
-from services.rag_service import RAGService
-
 # 创建蓝图对象，用于组织路由
 chat_bp = Blueprint('chat', __name__)
 
-# 初始化AI服务和RAG服务
-ai_service = DeepSeekService()
-rag_service = RAGService()
+# 延迟初始化服务（避免在debug reloader时重复初始化）
+_ai_service = None
+_rag_service = None
+
+def get_ai_service():
+    """延迟获取AI服务实例"""
+    global _ai_service
+    if _ai_service is None:
+        from services.deepseek_service import DeepSeekService
+        _ai_service = DeepSeekService()
+    return _ai_service
+
+def get_rag_service():
+    """延迟获取RAG服务实例"""
+    global _rag_service
+    if _rag_service is None:
+        from services.rag_service import RAGService
+        _rag_service = RAGService()
+    return _rag_service
 
 # ==================== 招聘咨询接口 ====================
 
@@ -61,6 +73,7 @@ def chat():
             }), 400
         
         # 第一步：从RAG知识库检索相关内容
+        rag_service = get_rag_service()
         context = rag_service.get_context(question)
         has_context = bool(context)
         
@@ -71,6 +84,7 @@ def chat():
             print(f"📭 知识库中未找到相关内容")
         
         # 第二步：调用AI服务获取回答（传入上下文）
+        ai_service = get_ai_service()
         answer = ai_service.get_answer(question, context)
         
         # 返回成功响应
@@ -140,6 +154,7 @@ def search_knowledge():
             }), 400
         
         # 检索知识库
+        rag_service = get_rag_service()
         results = rag_service.search_knowledge(query)
         
         return jsonify({

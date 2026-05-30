@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI简历筛选 - AI智能招聘系统</title>
+    <link rel="stylesheet" href="/static/resume.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部导航 -->
+        <header class="header">
+            <div class="nav">
+                <a href="/" class="nav-link">🏠 首页</a>
+                <a href="/consult" class="nav-link">💬 招聘咨询</a>
+                <a href="/resume" class="nav-link active">📄 简历筛选</a>
+            </div>
+            <h1 class="title">🤖 AI简历智能筛选系统</h1>
+            <p class="subtitle">上传简历文件，AI自动分析候选人匹配度</p>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 上传区域 -->
+            <section class="upload-section">
+                <h2 class="section-title">📤 上传简历</h2>
+
+                <form id="resumeForm" class="upload-form">
+                    <!-- 目标岗位输入 -->
+                    <div class="form-group">
+                        <label for="targetPosition" class="form-label">🎯 目标岗位</label>
+                        <input
+                            type="text"
+                            id="targetPosition"
+                            name="target_position"
+                            class="form-input"
+                            placeholder="例如：Python后端开发工程师"
+                            required
+                        >
+                        <div class="position-suggestions">
+                            <span class="suggestion-tag" data-position="Python后端开发工程师">Python开发</span>
+                            <span class="suggestion-tag" data-position="AI算法工程师">AI工程师</span>
+                            <span class="suggestion-tag" data-position="数据分析师">数据分析师</span>
+                            <span class="suggestion-tag" data-position="前端开发工程师">前端开发</span>
+                        </div>
+                    </div>
+
+                    <!-- 文件上传 -->
+                    <div class="form-group">
+                        <label class="form-label">📄 简历文件</label>
+                        <div class="file-upload-area" id="fileUploadArea">
+                            <input
+                                type="file"
+                                id="resumeFile"
+                                name="resume_file"
+                                class="file-input"
+                                accept=".pdf,.docx,.doc"
+                            >
+                            <div class="file-upload-content" id="fileUploadContent">
+                                <div class="upload-icon">📎</div>
+                                <div class="upload-text">点击或拖拽上传简历</div>
+                                <div class="upload-hint">支持 PDF、DOCX 格式，最大 5MB</div>
+                            </div>
+                            <div class="file-info" id="fileInfo" style="display: none;">
+                                <span class="file-name" id="fileName"></span>
+                                <button type="button" class="btn-remove" id="btnRemove">✕</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 分析按钮 -->
+                    <button type="submit" class="btn-analyze" id="btnAnalyze" disabled>
+                        <span class="btn-text">🔍 开始分析</span>
+                        <span class="btn-loading" style="display: none;">⏳ 分析中...</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- 加载指示器 -->
+            <div class="loading-section" id="loadingSection" style="display: none;">
+                <div class="loading-spinner"></div>
+                <div class="loading-text">📝 正在解析简历...</div>
+                <div class="loading-progress" id="loadingProgress">准备中...</div>
+            </div>
+
+            <!-- 分析结果 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2 class="section-title">📊 分析结果</h2>
+
+                <!-- 候选人信息卡片 -->
+                <div class="candidate-card">
+                    <div class="candidate-header">
+                        <div class="candidate-avatar" id="candidateAvatar">👤</div>
+                        <div class="candidate-info">
+                            <h3 class="candidate-name" id="candidateName">候选人</h3>
+                            <div class="candidate-meta">
+                                <span class="meta-item" id="candidateWorkYears">工作年限：-年</span>
+                                <span class="meta-item" id="candidatePhone">电话：-</span>
+                                <span class="meta-item" id="candidateEmail">邮箱：-</span>
+                            </div>
+                        </div>
+                        <div class="score-display">
+                            <div class="score-circle" id="scoreCircle">
+                                <span class="score-value" id="scoreValue">0</span>
+                                <span class="score-label">分</span>
+                            </div>
+                            <div class="recommendation-badge" id="recommendationBadge">评估中</div>
+                        </div>
+                    </div>
+
+                    <!-- 技能标签 -->
+                    <div class="skills-section">
+                        <h4 class="subsection-title">💻 技能标签</h4>
+                        <div class="skills-tags" id="skillsTags"></div>
+                    </div>
+
+                    <!-- 教育经历 -->
+                    <div class="education-section" id="educationSection" style="display: none;">
+                        <h4 class="subsection-title">🎓 教育经历</h4>
+                        <p class="education-text" id="educationText"></p>
+                    </div>
+                </div>
+
+                <!-- 评估详情 -->
+                <div class="evaluation-grid">
+                    <!-- 技能匹配 -->
+                    <div class="evaluation-card">
+                        <div class="evaluation-header">
+                            <span class="evaluation-icon">🎯</span>
+                            <h4>技能匹配度</h4>
+                        </div>
+                        <p class="evaluation-text" id="skillMatch"></p>
+                    </div>
+
+                    <!-- 项目匹配 -->
+                    <div class="evaluation-card">
+                        <div class="evaluation-header">
+                            <span class="evaluation-icon">📂</span>
+                            <h4>项目经验</h4>
+                        </div>
+                        <p class="evaluation-text" id="projectMatch"></p>
+                    </div>
+
+                    <!-- 经验匹配 -->
+                    <div class="evaluation-card">
+                        <div class="evaluation-header">
+                            <span class="evaluation-icon">💼</span>
+                            <h4>工作经验</h4>
+                        </div>
+                        <p class="evaluation-text" id="experienceMatch"></p>
+                    </div>
+
+                    <!-- 教育背景 -->
+                    <div class="evaluation-card">
+                        <div class="evaluation-header">
+                            <span class="evaluation-icon">🎓</span>
+                            <h4>教育背景</h4>
+                        </div>
+                        <p class="evaluation-text" id="educationMatch"></p>
+                    </div>
+                </div>
+
+                <!-- 优势 -->
+                <div class="analysis-card advantage-card">
+                    <h4 class="card-title advantage-title">✨ 优势</h4>
+                    <ul class="analysis-list" id="advantagesList"></ul>
+                </div>
+
+                <!-- 不足 -->
+                <div class="analysis-card disadvantage-card">
+                    <h4 class="card-title disadvantage-title">⚠️ 不足</h4>
+                    <ul class="analysis-list" id="disadvantagesList"></ul>
+                </div>
+
+                <!-- 风险点 -->
+                <div class="analysis-card risk-card">
+                    <h4 class="card-title risk-title">🚨 风险点</h4>
+                    <ul class="analysis-list" id="riskPointsList"></ul>
+                </div>
+
+                <!-- 综合评价 -->
+                <div class="analysis-card summary-card" id="summaryCard" style="display: none;">
+                    <h4 class="card-title summary-title">📝 综合评价</h4>
+                    <p class="summary-text" id="summaryText"></p>
+                </div>
+
+                <!-- 面试问题 -->
+                <div class="analysis-card questions-card">
+                    <h4 class="card-title questions-title">❓ 推荐面试问题</h4>
+                    <ul class="questions-list" id="interviewQuestionsList"></ul>
+                </div>
+            </section>
+
+            <!-- 错误提示 -->
+            <div class="error-section" id="errorSection" style="display: none;">
+                <div class="error-icon">❌</div>
+                <h3 class="error-title">分析失败</h3>
+                <p class="error-message" id="errorMessage"></p>
+                <button class="btn-retry" id="btnRetry">🔄 重试</button>
+            </div>
+        </main>
+
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>AI智能招聘系统 v2.0 | 基于 DeepSeek API 构建</p>
+        </footer>
+    </div>
+
+    <script src="/static/resume.js"></script>
+</body>
+</html>
