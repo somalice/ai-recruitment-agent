@@ -2,7 +2,7 @@
 .env
 .env.local
 .env.*.local
-.env.example
+*.env
 
 # Python bytecode
 __pycache__/
@@ -19,6 +19,7 @@ ENV/
 # IDE
 .vscode/
 .trae/
+.cursor/
 .idea/
 *.swp
 *.swo
@@ -32,6 +33,8 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+test/
+demo/
 
 # Logs
 *.log
@@ -57,6 +60,10 @@ faiss_index/
 data/*.sqlite
 data/*.db
 
+# Uploads
+uploads/
+static/uploads/
+
 # Resume files
 resumes/*.pdf
 resumes/*.docx
@@ -65,6 +72,9 @@ resumes/*.txt
 
 # Trae rules
 .trae/
+TRAERULES.md
+ROADMAP.md
+开发规范.md
 
 # HuggingFace models cache
 models/models--*/
