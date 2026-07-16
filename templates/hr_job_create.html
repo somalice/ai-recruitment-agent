@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建岗位 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link active">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hr-form-container">
+        <a href="/hr/jobs" class="hr-back-link">← 返回岗位列表</a>
+
+        <div class="hr-form-header">
+            <h1 class="hr-form-title">创建岗位</h1>
+            <p class="hr-form-subtitle">填写岗位信息，创建后可随时修改和发布</p>
+        </div>
+
+        <div class="hr-form-card">
+            <div class="hr-form-group">
+                <label class="hr-form-label">岗位名称 <span class="required">*</span></label>
+                <input type="text" class="hr-form-input" id="jobTitle" placeholder="如：Python高级开发工程师">
+            </div>
+
+            <div class="hr-form-row">
+                <div class="hr-form-group">
+                    <label class="hr-form-label">所属部门</label>
+                    <input type="text" class="hr-form-input" id="jobDepartment" placeholder="如：技术研发部">
+                </div>
+                <div class="hr-form-group">
+                    <label class="hr-form-label">经验要求</label>
+                    <select class="hr-form-select" id="jobExperience">
+                        <option value="">不限</option>
+                        <option value="应届生">应届生</option>
+                        <option value="1年以内">1年以内</option>
+                        <option value="1-3年">1-3年</option>
+                        <option value="3-5年">3-5年</option>
+                        <option value="5-10年">5-10年</option>
+                        <option value="10年以上">10年以上</option>
+                    </select>
+                </div>
+                <div class="hr-form-group">
+                    <label class="hr-form-label">学历要求</label>
+                    <select class="hr-form-select" id="jobEducation">
+                        <option value="">不限</option>
+                        <option value="大专">大专</option>
+                        <option value="本科">本科</option>
+                        <option value="硕士">硕士</option>
+                        <option value="博士">博士</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="hr-form-group">
+                <label class="hr-form-label">技能要求</label>
+                <div class="hr-skills-input-container">
+                    <input type="text" class="hr-form-input hr-skill-input" id="skillInput" placeholder="输入技能名称，回车添加">
+                    <button type="button" class="hr-add-skill-btn" id="addSkillBtn">➕ 添加</button>
+                </div>
+                <div class="hr-skill-tags" id="skillTags"></div>
+            </div>
+
+            <div class="hr-form-group">
+                <label class="hr-form-label">岗位描述</label>
+                <textarea class="hr-form-textarea" id="jobDescription" placeholder="请详细描述岗位职责、任职要求等..."></textarea>
+            </div>
+
+            <div class="hr-form-actions">
+                <button class="hr-btn hr-btn-secondary" onclick="window.location.href='/hr/jobs'">取消</button>
+                <button class="hr-btn hr-btn-primary" onclick="onSubmit()">创建岗位</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-job.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            initJobForm();
+            bindLogout();
+        });
+
+        function onSubmit() {
+            submitJobForm(false, null);
+        }
+    </script>
+</body>
+</html>

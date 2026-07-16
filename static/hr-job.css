@@ -1,0 +1,538 @@
+/* HR岗位管理页面样式 */
+
+.hr-job-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.hr-job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.hr-job-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.hr-job-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.hr-stat-card {
+    flex: 1;
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.hr-stat-number {
+    font-size: 32px;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 8px;
+}
+
+.hr-stat-label {
+    font-size: 14px;
+    color: #718096;
+}
+
+.hr-stat-card.draft .hr-stat-number {
+    color: #ed8936;
+}
+
+.hr-stat-card.published .hr-stat-number {
+    color: #48bb78;
+}
+
+.hr-stat-card.closed .hr-stat-number {
+    color: #a0aec0;
+}
+
+.hr-job-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.hr-job-filters {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.hr-filter-btn {
+    padding: 8px 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 14px;
+    color: #4a5568;
+    transition: all 0.2s;
+}
+
+.hr-filter-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.hr-filter-btn.active {
+    background: #667eea;
+    color: #fff;
+    border-color: #667eea;
+}
+
+.hr-search-input {
+    padding: 8px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    width: 240px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.hr-search-input:focus {
+    border-color: #667eea;
+}
+
+.hr-btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hr-btn-primary {
+    background: #667eea;
+    color: #fff;
+}
+
+.hr-btn-primary:hover {
+    background: #5a67d8;
+}
+
+.hr-btn-secondary {
+    background: #fff;
+    color: #4a5568;
+    border: 1px solid #e2e8f0;
+}
+
+.hr-btn-secondary:hover {
+    border-color: #667eea;
+    color: #667eea;
+}
+
+.hr-btn-danger {
+    background: #fff;
+    color: #e53e3e;
+    border: 1px solid #fed7d7;
+}
+
+.hr-btn-danger:hover {
+    background: #fff5f5;
+}
+
+.hr-btn-success {
+    background: #fff;
+    color: #38a169;
+    border: 1px solid #c6f6d5;
+}
+
+.hr-btn-success:hover {
+    background: #f0fff4;
+}
+
+.hr-btn-warning {
+    background: #fff;
+    color: #d69e2e;
+    border: 1px solid #faf089;
+}
+
+.hr-btn-warning:hover {
+    background: #fffff0;
+}
+
+.hr-job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hr-job-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    transition: box-shadow 0.2s;
+}
+
+.hr-job-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.hr-job-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.hr-job-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 6px 0;
+}
+
+.hr-job-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.hr-job-status.draft {
+    background: #feebc8;
+    color: #c05621;
+}
+
+.hr-job-status.published {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.hr-job-status.closed {
+    background: #e2e8f0;
+    color: #4a5568;
+}
+
+.hr-job-card-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: #718096;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.hr-job-card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hr-job-skills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.hr-skill-tag {
+    padding: 4px 10px;
+    background: #ebf4ff;
+    color: #5a67d8;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+.hr-job-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.hr-job-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.hr-job-date {
+    font-size: 13px;
+    color: #a0aec0;
+}
+
+/* 表单样式 */
+.hr-form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.hr-form-header {
+    margin-bottom: 24px;
+}
+
+.hr-form-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 8px 0;
+}
+
+.hr-form-subtitle {
+    color: #718096;
+    font-size: 14px;
+}
+
+.hr-form-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.hr-form-group {
+    margin-bottom: 20px;
+}
+
+.hr-form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #2d3748;
+    margin-bottom: 8px;
+}
+
+.hr-form-label .required {
+    color: #e53e3e;
+    margin-left: 2px;
+}
+
+.hr-form-input,
+.hr-form-select,
+.hr-form-textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.hr-form-input:focus,
+.hr-form-select:focus,
+.hr-form-textarea:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.hr-form-textarea {
+    resize: vertical;
+    min-height: 120px;
+    font-family: inherit;
+}
+
+.hr-form-row {
+    display: flex;
+    gap: 16px;
+}
+
+.hr-form-row .hr-form-group {
+    flex: 1;
+}
+
+.hr-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+}
+
+.hr-skills-input-container {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.hr-skill-input {
+    flex: 1;
+    min-width: 150px;
+}
+
+.hr-add-skill-btn {
+    padding: 10px 16px;
+    background: #f7fafc;
+    border: 1px dashed #cbd5e0;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #718096;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+.hr-add-skill-btn:hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: #f0f4ff;
+}
+
+.hr-skill-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.hr-skill-tag-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #ebf4ff;
+    color: #5a67d8;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+.hr-skill-tag-remove {
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    color: #a0aec0;
+}
+
+.hr-skill-tag-remove:hover {
+    color: #e53e3e;
+}
+
+/* 空状态 */
+.hr-empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: #a0aec0;
+}
+
+.hr-empty-state-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+}
+
+.hr-empty-state-text {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #718096;
+}
+
+.hr-empty-state-desc {
+    font-size: 14px;
+    color: #a0aec0;
+}
+
+/* 返回按钮 */
+.hr-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #667eea;
+    text-decoration: none;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.hr-back-link:hover {
+    text-decoration: underline;
+}
+
+/* 详情页面 */
+.hr-job-detail-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.hr-job-detail-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 28px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.hr-job-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.hr-job-detail-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 8px 0;
+}
+
+.hr-job-detail-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: #718096;
+    flex-wrap: wrap;
+}
+
+.hr-job-section {
+    margin-bottom: 24px;
+}
+
+.hr-job-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 12px 0;
+}
+
+.hr-job-section-content {
+    color: #4a5568;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.hr-job-detail-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 20px;
+}
+
+.hr-job-detail-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.hr-job-detail-date {
+    font-size: 13px;
+    color: #a0aec0;
+}

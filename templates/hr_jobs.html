@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位管理 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link active">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hr-job-container">
+        <div class="hr-job-header">
+            <h1 class="hr-job-title">📁 岗位管理</h1>
+            <button class="hr-btn hr-btn-primary" onclick="window.location.href='/hr/jobs/new'">
+                ➕ 创建岗位
+            </button>
+        </div>
+
+        <div class="hr-job-stats" id="jobStats">
+            <div class="hr-stat-card"><div class="hr-stat-number">-</div><div class="hr-stat-label">全部岗位</div></div>
+            <div class="hr-stat-card draft"><div class="hr-stat-number">-</div><div class="hr-stat-label">草稿</div></div>
+            <div class="hr-stat-card published"><div class="hr-stat-number">-</div><div class="hr-stat-label">已发布</div></div>
+            <div class="hr-stat-card closed"><div class="hr-stat-number">-</div><div class="hr-stat-label">已关闭</div></div>
+        </div>
+
+        <div class="hr-job-toolbar">
+            <div class="hr-job-filters">
+                <button class="hr-filter-btn active" data-status="" onclick="filterByStatus(this, '')">全部</button>
+                <button class="hr-filter-btn" data-status="draft" onclick="filterByStatus(this, 'draft')">草稿</button>
+                <button class="hr-filter-btn" data-status="published" onclick="filterByStatus(this, 'published')">已发布</button>
+                <button class="hr-filter-btn" data-status="closed" onclick="filterByStatus(this, 'closed')">已关闭</button>
+            </div>
+            <input type="text" class="hr-search-input" id="searchInput" placeholder="🔍 搜索岗位名称..." oninput="onSearchInput()">
+        </div>
+
+        <div class="hr-job-list" id="jobList">
+            <div class="hr-empty-state">
+                <div class="hr-empty-state-icon">⏳</div>
+                <div class="hr-empty-state-text">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-job.js"></script>
+    <script>
+        let searchTimeout = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobList();
+            loadJobStats();
+            bindLogout();
+        });
+
+        function filterByStatus(btn, status) {
+            document.querySelectorAll('.hr-filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const keyword = document.getElementById('searchInput').value;
+            loadJobList(status, keyword);
+        }
+
+        function onSearchInput() {
+            if (searchTimeout) clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                const statusBtn = document.querySelector('.hr-filter-btn.active');
+                const status = statusBtn ? statusBtn.dataset.status : '';
+                const keyword = document.getElementById('searchInput').value;
+                loadJobList(status, keyword);
+            }, 300);
+        }
+
+        function showComingSoon(moduleName) {
+            alert(moduleName + '模块即将开放，敬请期待');
+        }
+    </script>
+</body>
+</html>

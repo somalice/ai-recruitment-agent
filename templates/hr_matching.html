@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位匹配 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+    <link rel="stylesheet" href="/static/hr-talent.css">
+    <style>
+        .matching-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .matching-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .matching-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+
+        .job-selection-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .job-selection-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0 0 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .job-selection-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .job-selection-card {
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .job-selection-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+        }
+
+        .job-selection-card.selected {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .job-selection-card.selected::before {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .job-selection-card .job-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 6px;
+        }
+
+        .job-selection-card .job-meta {
+            font-size: 13px;
+            color: #718096;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .job-selection-card .job-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-top: 8px;
+        }
+
+        .job-selection-card .job-skill-tag {
+            padding: 2px 6px;
+            background: #ebf4ff;
+            color: #5a67d8;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .job-selection-empty {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+            grid-column: 1/-1;
+        }
+
+        .job-selection-empty .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .job-selection-empty .text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .job-selection-empty .desc {
+            font-size: 14px;
+            color: #a0aec0;
+        }
+
+        .job-selection-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .matching-progress-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .matching-progress-section.active {
+            display: block;
+        }
+
+        .matching-progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0 0 20px 0;
+        }
+
+        .matching-progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .matching-progress-step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+        }
+
+        .matching-progress-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 14px;
+            left: 50%;
+            right: -50%;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 0;
+        }
+
+        .matching-progress-step.active::after {
+            background: #667eea;
+        }
+
+        .matching-progress-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            margin-bottom: 8px;
+            z-index: 1;
+            transition: all 0.3s;
+        }
+
+        .matching-progress-step.active .matching-progress-icon {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .matching-progress-step.completed .matching-progress-icon {
+            background: #48bb78;
+            color: #fff;
+        }
+
+        .matching-progress-label {
+            font-size: 13px;
+            color: #718096;
+            z-index: 1;
+        }
+
+        .matching-progress-step.active .matching-progress-label {
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .matching-progress-step.completed .matching-progress-label {
+            color: #48bb78;
+        }
+
+        .matching-progress-message {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .matching-job-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+        }
+
+        .matching-job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .matching-job-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+
+        .matching-job-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+            color: #718096;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .matching-job-meta span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .matching-job-skills {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .matching-result-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .matching-stat-card {
+            flex: 1;
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .matching-stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+
+        .matching-stat-label {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .matching-result-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .matching-result-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.2s;
+            border-left: 4px solid #667eea;
+        }
+
+        .matching-result-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .matching-result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .matching-candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .matching-candidate-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #667eea;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .matching-candidate-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+
+        .matching-candidate-meta {
+            font-size: 13px;
+            color: #718096;
+        }
+
+        .matching-score-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .matching-total-score {
+            font-size: 32px;
+            font-weight: 700;
+            color: #48bb78;
+        }
+
+        .matching-score-details {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .matching-score-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 12px;
+            background: #f7fafc;
+            border-radius: 6px;
+            min-width: 60px;
+        }
+
+        .matching-score-value {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .matching-score-label {
+            font-size: 11px;
+            color: #a0aec0;
+        }
+
+        .matching-result-body {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .matching-reason-box,
+        .matching-weakness-box {
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .matching-reason-box {
+            background: #f0fff4;
+            border-left: 3px solid #48bb78;
+            color: #276749;
+        }
+
+        .matching-weakness-box {
+            background: #fff5f5;
+            border-left: 3px solid #e53e3e;
+            color: #742a2a;
+        }
+
+        .matching-result-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .matching-candidate-skills {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .matching-candidate-skill-tag {
+            padding: 3px 8px;
+            background: #ebf4ff;
+            color: #5a67d8;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        .matching-result-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .matching-empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .matching-empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .matching-empty-state-text {
+            font-size: 16px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .matching-empty-state-desc {
+            font-size: 14px;
+            color: #a0aec0;
+            margin-bottom: 20px;
+        }
+
+        .matching-progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .matching-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .progress-green {
+            background: #48bb78;
+        }
+
+        .progress-yellow {
+            background: #ed8936;
+        }
+
+        .progress-red {
+            background: #e53e3e;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #667eea;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+        }
+
+        .rank-badge.top1 {
+            background: #ffd700;
+            color: #1a202c;
+        }
+
+        .rank-badge.top2 {
+            background: #c0c0c0;
+            color: #1a202c;
+        }
+
+        .rank-badge.top3 {
+            background: #cd7f32;
+            color: #fff;
+        }
+
+        .sort-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .sort-controls select {
+            padding: 6px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link active">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="matching-container">
+        <div class="matching-header">
+            <h1 class="matching-title">🎯 岗位匹配</h1>
+            <button class="hr-btn hr-btn-primary" onclick="resetMatching()">
+                ← 重新选择岗位
+            </button>
+        </div>
+
+        <div id="jobSelectionSection" class="job-selection-section">
+            <h2 class="job-selection-title">📋 选择岗位</h2>
+            <div id="jobSelectionGrid" class="job-selection-grid">
+                <div class="job-selection-empty">
+                    <div class="icon">⏳</div>
+                    <div class="text">加载岗位列表中...</div>
+                </div>
+            </div>
+            <div class="job-selection-footer">
+                <button class="hr-btn hr-btn-secondary" onclick="window.location.href='/hr/jobs'">
+                    + 创建新岗位
+                </button>
+                <button class="hr-btn hr-btn-primary" id="startMatchBtn" disabled onclick="startMatching()">
+                    开始匹配
+                </button>
+            </div>
+        </div>
+
+        <div id="matchingProgressSection" class="matching-progress-section">
+            <h3 class="matching-progress-title">🔄 匹配进度</h3>
+            <div class="matching-progress-steps">
+                <div class="matching-progress-step" id="step1">
+                    <div class="matching-progress-icon">📋</div>
+                    <div class="matching-progress-label">读取岗位</div>
+                </div>
+                <div class="matching-progress-step" id="step2">
+                    <div class="matching-progress-icon">👥</div>
+                    <div class="matching-progress-label">读取人才库</div>
+                </div>
+                <div class="matching-progress-step" id="step3">
+                    <div class="matching-progress-icon">🔍</div>
+                    <div class="matching-progress-label">召回候选人</div>
+                </div>
+                <div class="matching-progress-step" id="step4">
+                    <div class="matching-progress-icon">📊</div>
+                    <div class="matching-progress-label">规则评分</div>
+                </div>
+                <div class="matching-progress-step" id="step5">
+                    <div class="matching-progress-icon">🤖</div>
+                    <div class="matching-progress-label">AI分析</div>
+                </div>
+                <div class="matching-progress-step" id="step6">
+                    <div class="matching-progress-icon">✅</div>
+                    <div class="matching-progress-label">完成</div>
+                </div>
+            </div>
+            <div class="matching-progress-message" id="progressMessage">正在读取岗位信息...</div>
+        </div>
+
+        <div id="matchingResultArea" style="display: none;">
+            <div class="matching-job-card">
+                <div class="matching-job-header">
+                    <h2 class="matching-job-title" id="jobTitle">-</h2>
+                    <span class="hr-job-status published" id="jobStatus">已发布</span>
+                </div>
+                <div class="matching-job-meta">
+                    <span>📌 <span id="jobDepartment">-</span></span>
+                    <span>📊 <span id="jobExperience">-</span></span>
+                    <span>🎓 <span id="jobEducation">-</span></span>
+                </div>
+                <div class="matching-job-skills" id="jobSkills">
+                </div>
+                <div class="matching-job-header" style="margin-top: 16px;">
+                    <span class="matching-job-meta" style="margin-bottom: 0;">
+                        <span>📝 岗位描述: <span id="jobDescription" style="color: #4a5568;">-</span></span>
+                    </span>
+                    <button class="hr-btn hr-btn-primary" onclick="startMatching()">
+                        🔄 重新匹配
+                    </button>
+                </div>
+            </div>
+
+            <div class="matching-result-stats" id="matchingStats">
+                <div class="matching-stat-card">
+                    <div class="matching-stat-number" id="totalCount">-</div>
+                    <div class="matching-stat-label">匹配候选人</div>
+                </div>
+                <div class="matching-stat-card" style="border-left: 2px solid #48bb78;">
+                    <div class="matching-stat-number" id="highMatchCount">-</div>
+                    <div class="matching-stat-label">高匹配(≥80分)</div>
+                </div>
+                <div class="matching-stat-card" style="border-left: 2px solid #ed8936;">
+                    <div class="matching-stat-number" id="mediumMatchCount">-</div>
+                    <div class="matching-stat-label">中匹配(60-79分)</div>
+                </div>
+                <div class="matching-stat-card" style="border-left: 2px solid #e53e3e;">
+                    <div class="matching-stat-number" id="lowMatchCount">-</div>
+                    <div class="matching-stat-label">低匹配(&lt;60分)</div>
+                </div>
+            </div>
+
+            <div class="sort-controls">
+                <span style="font-size: 14px; color: #718096;">排序方式:</span>
+                <select id="sortSelect" onchange="sortResults()">
+                    <option value="desc">匹配分数从高到低</option>
+                    <option value="asc">匹配分数从低到高</option>
+                </select>
+            </div>
+
+            <div class="matching-result-list" id="matchingResultList">
+                <div class="hr-empty-state">
+                    <div class="hr-empty-state-icon">⏳</div>
+                    <div class="hr-empty-state-text">加载匹配结果中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-job.js"></script>
+    <script>
+        let currentJobId = null;
+        let currentJobData = null;
+        let matchingResults = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            bindLogout();
+            loadJobList();
+        });
+
+        function loadJobList() {
+            fetch('/api/hr/jobs?status=published', { cache: 'no-cache' })
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Job list response:', data);
+                    const container = document.getElementById('jobSelectionGrid');
+                    if (!data.success || !data.jobs || data.jobs.length === 0) {
+                        container.innerHTML = `
+                            <div class="job-selection-empty">
+                                <div class="icon">📭</div>
+                                <div class="text">暂无已发布的岗位</div>
+                                <div class="desc">请先在岗位管理中创建并发布岗位</div>
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    container.innerHTML = data.jobs.map(job => {
+                        const skills = job.required_skills || [];
+                        return `
+                            <div class="job-selection-card" data-job-id="${job.id}" onclick="selectJob(${job.id})">
+                                <div class="job-title">${escapeHtml(job.title)}</div>
+                                <div class="job-meta">
+                                    ${job.department ? '<span>📌 ' + escapeHtml(job.department) + '</span>' : ''}
+                                    ${job.experience ? '<span>📊 ' + escapeHtml(job.experience) + '</span>' : ''}
+                                    ${job.education ? '<span>🎓 ' + escapeHtml(job.education) + '</span>' : ''}
+                                </div>
+                                <div class="job-skills">
+                                    ${skills.slice(0, 3).map(skill => 
+                                        '<span class="job-skill-tag">' + escapeHtml(skill) + '</span>'
+                                    ).join('')}
+                                    ${skills.length > 3 ? '<span class="job-skill-tag">+' + (skills.length - 3) + '</span>' : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                })
+                .catch(err => {
+                    console.error('Load job list error:', err);
+                    document.getElementById('jobSelectionGrid').innerHTML = `
+                        <div class="job-selection-empty">
+                            <div class="icon">❌</div>
+                            <div class="text">加载失败</div>
+                            <div class="desc">请刷新页面重试</div>
+                        </div>
+                    `;
+                });
+        }
+
+        function selectJob(jobId) {
+            currentJobId = jobId;
+
+            document.querySelectorAll('.job-selection-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            const selectedCard = document.querySelector(`.job-selection-card[data-job-id="${jobId}"]`);
+            if (selectedCard) {
+                selectedCard.classList.add('selected');
+            }
+
+            fetch(`/api/hr/jobs/${jobId}`, { cache: 'no-cache' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.job) {
+                        currentJobData = data.job;
+                        document.getElementById('startMatchBtn').disabled = false;
+                    }
+                })
+                .catch(() => {
+                    alert('获取岗位信息失败');
+                });
+        }
+
+        function startMatching() {
+            if (!currentJobId) {
+                alert('请先选择岗位');
+                return;
+            }
+
+            document.getElementById('jobSelectionSection').style.display = 'none';
+            document.getElementById('matchingProgressSection').style.display = 'block';
+            document.getElementById('matchingResultArea').style.display = 'none';
+
+            resetProgress();
+            updateProgress(1, '正在读取岗位信息...');
+
+            setTimeout(() => {
+                updateProgress(2, '正在读取人才库候选人...');
+                
+                setTimeout(() => {
+                    updateProgress(3, '正在进行Embedding召回...');
+                    
+                    setTimeout(() => {
+                        updateProgress(4, '正在计算规则评分...');
+                        
+                        setTimeout(() => {
+                            updateProgress(5, '正在进行AI智能分析...');
+                            
+                            fetch('/api/hr/matching/start', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ job_id: currentJobId })
+                            })
+                            .then(res => res.json())
+                            .then(data => {
+                                console.log('Matching result:', data);
+                                if (data.success) {
+                                    updateProgress(6, '匹配完成！');
+                                    setTimeout(() => {
+                                        showMatchingResults();
+                                    }, 500);
+                                } else {
+                                    alert(data.message || '匹配失败');
+                                    resetMatching();
+                                }
+                            })
+                            .catch(err => {
+                                console.error('Matching error:', err);
+                                alert('匹配请求失败');
+                                resetMatching();
+                            });
+                        }, 1000);
+                    }, 800);
+                }, 600);
+            }, 400);
+        }
+
+        function resetProgress() {
+            for (let i = 1; i <= 6; i++) {
+                const step = document.getElementById('step' + i);
+                step.classList.remove('active', 'completed');
+            }
+        }
+
+        function updateProgress(stepNum, message) {
+            for (let i = 1; i < stepNum; i++) {
+                const step = document.getElementById('step' + i);
+                step.classList.remove('active');
+                step.classList.add('completed');
+            }
+
+            const currentStep = document.getElementById('step' + stepNum);
+            currentStep.classList.add('active');
+
+            document.getElementById('progressMessage').textContent = message;
+        }
+
+        function showMatchingResults() {
+            document.getElementById('matchingProgressSection').style.display = 'none';
+            document.getElementById('matchingResultArea').style.display = 'block';
+
+            if (currentJobData) {
+                renderJobInfo(currentJobData);
+            }
+
+            loadMatchingResults();
+        }
+
+        function renderJobInfo(job) {
+            document.getElementById('jobTitle').textContent = job.title;
+            document.getElementById('jobDepartment').textContent = job.department || '-';
+            document.getElementById('jobExperience').textContent = job.experience || '-';
+            document.getElementById('jobEducation').textContent = job.education || '-';
+            document.getElementById('jobDescription').textContent = job.description || '-';
+            
+            const skills = job.required_skills || [];
+            document.getElementById('jobSkills').innerHTML = skills.map(skill => 
+                `<span class="hr-skill-tag">${escapeHtml(skill)}</span>`
+            ).join('');
+        }
+
+        function loadMatchingResults() {
+            if (!currentJobId) return;
+
+            fetch(`/api/hr/matching/${currentJobId}`, { cache: 'no-cache' })
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Matching results:', data);
+                    if (!data.success) {
+                        document.getElementById('matchingResultList').innerHTML = `
+                            <div class="matching-empty-state">
+                                <div class="matching-empty-state-icon">🔍</div>
+                                <div class="matching-empty-state-text">暂无匹配结果</div>
+                                <div class="matching-empty-state-desc">点击上方"重新匹配"按钮开始匹配</div>
+                            </div>
+                        `;
+                        updateStats(0, 0, 0, 0);
+                        return;
+                    }
+
+                    if (data.job && !currentJobData) {
+                        currentJobData = data.job;
+                        renderJobInfo(data.job);
+                    }
+
+                    matchingResults = data.results || [];
+                    renderMatchingResults(matchingResults);
+                    updateStats(
+                        matchingResults.length,
+                        matchingResults.filter(r => r.total_score >= 80).length,
+                        matchingResults.filter(r => r.total_score >= 60 && r.total_score < 80).length,
+                        matchingResults.filter(r => r.total_score < 60).length
+                    );
+                })
+                .catch(err => {
+                    console.error('Load matching results error:', err);
+                    document.getElementById('matchingResultList').innerHTML = `
+                        <div class="matching-empty-state">
+                            <div class="matching-empty-state-icon">❌</div>
+                            <div class="matching-empty-state-text">加载失败</div>
+                        </div>
+                    `;
+                });
+        }
+
+        function sortResults() {
+            const sortOrder = document.getElementById('sortSelect').value;
+            if (sortOrder === 'desc') {
+                matchingResults.sort((a, b) => b.total_score - a.total_score);
+            } else {
+                matchingResults.sort((a, b) => a.total_score - b.total_score);
+            }
+            renderMatchingResults(matchingResults);
+        }
+
+        function renderMatchingResults(results) {
+            const container = document.getElementById('matchingResultList');
+            
+            if (!results || results.length === 0) {
+                container.innerHTML = `
+                    <div class="matching-empty-state">
+                        <div class="matching-empty-state-icon">🔍</div>
+                        <div class="matching-empty-state-text">暂无匹配结果</div>
+                        <div class="matching-empty-state-desc">点击上方"重新匹配"按钮开始匹配</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = results.map((result, index) => {
+                const candidate = result.candidate || {};
+                const scoreColor = result.total_score >= 80 ? '#48bb78' : (result.total_score >= 60 ? '#ed8936' : '#e53e3e');
+                const progressClass = result.total_score >= 80 ? 'progress-green' : (result.total_score >= 60 ? 'progress-yellow' : 'progress-red');
+                
+                let rankClass = 'rank-badge';
+                if (index === 0) rankClass += ' top1';
+                else if (index === 1) rankClass += ' top2';
+                else if (index === 2) rankClass += ' top3';
+                
+                return `
+                    <div class="matching-result-card" style="border-left-color: ${scoreColor};">
+                        <div class="matching-result-header">
+                            <div class="matching-candidate-info">
+                                <div class="${rankClass}">${index + 1}</div>
+                                <div class="matching-candidate-avatar">${candidate.name ? candidate.name.charAt(0) : '?'}</div>
+                                <div>
+                                    <div class="matching-candidate-name">${escapeHtml(candidate.name || '未命名')}</div>
+                                    <div class="matching-candidate-meta">
+                                        💼 ${candidate.work_years || 0}年经验 | 🎓 ${escapeHtml(candidate.education || '-')} | 📧 ${escapeHtml(candidate.email || '-')}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="matching-score-section">
+                                <div>
+                                    <div class="matching-total-score" style="color: ${scoreColor};">${result.total_score}</div>
+                                    <div class="matching-progress-bar">
+                                        <div class="matching-progress-fill ${progressClass}" style="width: ${result.total_score}%;"></div>
+                                    </div>
+                                </div>
+                                <div class="matching-score-details">
+                                    <div class="matching-score-item">
+                                        <div class="matching-score-value">${result.skill_score}</div>
+                                        <div class="matching-score-label">技能</div>
+                                    </div>
+                                    <div class="matching-score-item">
+                                        <div class="matching-score-value">${result.project_score}</div>
+                                        <div class="matching-score-label">项目</div>
+                                    </div>
+                                    <div class="matching-score-item">
+                                        <div class="matching-score-value">${result.experience_score}</div>
+                                        <div class="matching-score-label">经验</div>
+                                    </div>
+                                    <div class="matching-score-item">
+                                        <div class="matching-score-value">${result.education_score}</div>
+                                        <div class="matching-score-label">学历</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="matching-result-body">
+                            <div class="matching-reason-box">
+                                <strong>✅ 推荐理由：</strong>${escapeHtml(result.match_reason || '-')}
+                            </div>
+                            <div class="matching-weakness-box">
+                                <strong>⚠️ 不足分析：</strong>${escapeHtml(result.weakness_analysis || '-')}
+                            </div>
+                        </div>
+                        <div class="matching-result-footer">
+                            <div class="matching-candidate-skills">
+                                ${(candidate.skills || []).map(skill => 
+                                    `<span class="matching-candidate-skill-tag">${escapeHtml(skill)}</span>`
+                                ).join('')}
+                            </div>
+                            <div class="matching-result-actions">
+                                <button class="hr-btn hr-btn-secondary" onclick="showTalentDetail(${candidate.id})">查看候选人详情</button>
+                                <button class="hr-btn hr-btn-secondary" onclick="showHRAssessment(${candidate.id})">查看HR评估</button>
+                                <button class="hr-btn hr-btn-primary" onclick="openInviteModal(${candidate.id})">邀请面试</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats(total, high, medium, low) {
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('highMatchCount').textContent = high;
+            document.getElementById('mediumMatchCount').textContent = medium;
+            document.getElementById('lowMatchCount').textContent = low;
+        }
+
+        function resetMatching() {
+            currentJobId = null;
+            currentJobData = null;
+            matchingResults = [];
+            
+            document.getElementById('matchingProgressSection').style.display = 'none';
+            document.getElementById('matchingResultArea').style.display = 'none';
+            document.getElementById('jobSelectionSection').style.display = 'block';
+            document.getElementById('startMatchBtn').disabled = true;
+            
+            loadJobList();
+        }
+
+        function showTalentDetail(candidateId) {
+            window.open(`/hr/talent#${candidateId}`, '_blank');
+        }
+
+        function showHRAssessment(candidateId) {
+            let url = `/hr/candidate/${candidateId}/assessment`;
+            if (currentJobId) {
+                url += `?job_id=${currentJobId}`;
+            }
+            window.open(url, '_blank');
+        }
+
+        function showComingSoon(moduleName) {
+            alert(moduleName + '模块即将开放，敬请期待');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function bindLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', async function() {
+                if (!confirm('确定要退出登录吗？')) return;
+                try {
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                } catch (e) {
+                }
+                window.location.href = '/login';
+            });
+        }
+
+        function openInviteModal(candidateId) {
+            document.getElementById('inviteCandidateId').value = candidateId;
+            document.getElementById('inviteJobId').value = currentJobId || '';
+            
+            if (currentJobData) {
+                document.getElementById('inviteTitle').value = `面试邀请 - ${currentJobData.title}`;
+            }
+            
+            document.getElementById('inviteModal').classList.add('active');
+        }
+
+        function closeInviteModal() {
+            document.getElementById('inviteModal').classList.remove('active');
+            document.getElementById('inviteForm').reset();
+        }
+
+        function sendInvite() {
+            const candidateId = document.getElementById('inviteCandidateId').value;
+            const jobId = document.getElementById('inviteJobId').value;
+            
+            if (!jobId) {
+                alert('请先选择岗位');
+                return;
+            }
+
+            const data = {
+                candidate_id: parseInt(candidateId),
+                job_id: parseInt(jobId),
+                interview_title: document.getElementById('inviteTitle').value,
+                interview_time: document.getElementById('inviteTime').value,
+                interview_platform: document.getElementById('invitePlatform').value,
+                meeting_url: document.getElementById('inviteMeetingUrl').value,
+                message: document.getElementById('inviteMessage').value
+            };
+
+            fetch('/api/hr/interviews', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeInviteModal();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Send invite error:', err);
+                alert('发送邀请失败');
+            });
+        }
+    </script>
+
+    <div class="modal-overlay" id="inviteModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">📅 发送面试邀请</h3>
+                <button class="modal-close" onclick="closeInviteModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="inviteForm">
+                    <input type="hidden" id="inviteCandidateId">
+                    <input type="hidden" id="inviteJobId">
+                    <div class="form-group">
+                        <label class="form-label">面试标题</label>
+                        <input type="text" class="form-input" id="inviteTitle" required placeholder="如：面试邀请 - 高级后端工程师">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试时间</label>
+                        <input type="datetime-local" class="form-input" id="inviteTime">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试平台</label>
+                        <select class="form-select" id="invitePlatform">
+                            <option value="">请选择</option>
+                            <option value="腾讯会议">腾讯会议</option>
+                            <option value="Zoom">Zoom</option>
+                            <option value="飞书会议">飞书会议</option>
+                            <option value="钉钉会议">钉钉会议</option>
+                            <option value="线下">线下</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">会议链接</label>
+                        <input type="url" class="form-input" id="inviteMeetingUrl" placeholder="如：https://meeting.tencent.com/xxx">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邀请说明</label>
+                        <textarea class="form-textarea" id="inviteMessage" placeholder="请输入邀请说明，如：您好，经过简历筛选，邀请您参加面试..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="hr-btn hr-btn-secondary" onclick="closeInviteModal()">取消</button>
+                <button class="hr-btn hr-btn-primary" onclick="sendInvite()">发送邀请</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-container {
+            background: #fff;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+        .modal-body {
+            padding: 24px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        .hr-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .hr-btn-primary {
+            background: #667eea;
+            color: #fff;
+        }
+        .hr-btn-primary:hover {
+            background: #5a67d8;
+        }
+        .hr-btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        .hr-btn-secondary:hover {
+            background: #cbd5e0;
+        }
+    </style>
+</body>
+</html>

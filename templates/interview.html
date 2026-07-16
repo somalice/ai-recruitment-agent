@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI模拟面试 - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <style>
+        .interview-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100vh - 80px);
+        }
+
+        .interview-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .interview-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .interview-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .interview-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-ready {
+            background: #ebf8ff;
+            color: #2c5282;
+        }
+
+        .status-in_progress {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-completed {
+            background: #faf5ff;
+            color: #553c9a;
+        }
+
+        .progress-info {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .chat-area {
+            flex: 1;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .chat-header {
+            padding: 15px 20px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+        }
+
+        .message-assistant {
+            justify-content: flex-start;
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .avatar-assistant {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .avatar-user {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .message-content-wrapper {
+            max-width: 70%;
+        }
+
+        .message-bubble {
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            word-wrap: break-word;
+        }
+
+        .message-assistant .message-bubble {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+            color: #333;
+            border-radius: 0 16px 16px 16px;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-user .message-bubble {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px 0 16px 16px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .message-assistant .message-time {
+            text-align: left;
+        }
+
+        .message-user .message-time {
+            text-align: right;
+        }
+
+        .question-type-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f0f0ff;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .question-type-followup {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .empty-state p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .input-area {
+            padding: 15px 20px;
+            border-top: 2px solid #f0f0f0;
+            background: #fafafa;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-height: 48px;
+            padding: 12px 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            resize: none;
+            transition: border-color 0.3s;
+            max-height: 150px;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .chat-input::placeholder {
+            color: #bbb;
+        }
+
+        .btn-send {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-send:disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            padding: 8px 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ff;
+        }
+
+        .btn-exit {
+            padding: 6px 14px;
+            font-size: 0.8rem;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-upload {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .btn-upload:hover {
+            box-shadow: 0 5px 15px rgba(72, 187, 120, 0.4);
+        }
+
+        .btn-disabled {
+            background: #e0e0e0;
+            color: #999;
+            cursor: not-allowed;
+            border: none;
+        }
+
+        #btn-disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .resume-list-section {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .resume-list-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .resume-card {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #fafafa;
+        }
+
+        .resume-card:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .resume-card.selected {
+            border-color: #667eea;
+            background: #f0f0ff;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.15);
+        }
+
+        .resume-radio {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #ddd;
+            border-radius: 50%;
+            margin-right: 15px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .resume-card.selected .resume-radio {
+            border-color: #667eea;
+            background: #667eea;
+        }
+
+        .resume-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .resume-card.selected .resume-radio::after {
+            opacity: 1;
+        }
+
+        .resume-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .resume-info h4 {
+            margin: 0 0 6px 0;
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .resume-info .resume-meta {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 4px;
+        }
+
+        .resume-info .resume-meta span {
+            margin-right: 15px;
+        }
+
+        .resume-skills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .skill-tag {
+            padding: 3px 10px;
+            background: #e8eaf6;
+            color: #5c6bc0;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .resume-card.selected .skill-tag {
+            background: #c5cae9;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .resume-interview-card {
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(255, 152, 0, 0.15);
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .resume-interview-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .resume-interview-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 20px;
+        }
+
+        .resume-interview-info {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        .resume-interview-info p {
+            margin: 8px 0;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .resume-interview-info strong {
+            color: #333;
+        }
+
+        .resume-interview-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            flex: 1;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9800, #f57c00);
+            border-radius: 5px;
+            transition: width 0.3s;
+        }
+
+        .resume-interview-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-resume {
+            background: linear-gradient(135deg, #ff9800, #f57c00);
+        }
+
+        .btn-resume:hover {
+            box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4);
+        }
+
+        .upload-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            margin-bottom: 20px;
+        }
+
+        .upload-area {
+            border: 2px dashed #e0e0e0;
+            border-radius: 12px;
+            padding: 35px 20px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+            margin-bottom: 20px;
+            background: #fafbfc;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f0ff;
+        }
+
+        .upload-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+        }
+
+        .upload-hint {
+            color: #999;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .resume-info {
+            background: #f8f9ff;
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .resume-info h4 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+
+        .resume-info p {
+            margin: 4px 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .resume-info strong {
+            color: #333;
+        }
+
+        .complete-card {
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .complete-icon {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .complete-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .complete-subtitle {
+            font-size: 1rem;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .complete-stats {
+            display: inline-block;
+            background: #f8f9ff;
+            padding: 20px 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .complete-stats .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .complete-stats .stat-label {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .complete-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .disabled-hint {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .loading-content {
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-success {
+            background: #48bb78;
+        }
+
+        .toast-error {
+            background: #f56565;
+        }
+
+        .toast-info {
+            background: #4299e1;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .interview-container {
+                padding: 15px;
+                height: calc(100vh - 70px);
+            }
+
+            .interview-header {
+                padding: 15px 20px;
+            }
+
+            .interview-title {
+                font-size: 1.2rem;
+            }
+
+            .message-content-wrapper {
+                max-width: 85%;
+            }
+
+            .input-container {
+                flex-direction: column;
+            }
+
+            .btn-send {
+                width: 100%;
+                text-align: center;
+            }
+
+            .complete-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/consult" class="nav-link">💬 智能咨询</a>
+                <a href="/resume" class="nav-link">📄 简历中心</a>
+                <a href="/interview" class="nav-link active">🎯 AI面试</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="interview-container">
+        <header class="interview-header">
+            <div>
+                <div class="interview-title">🎯 AI模拟面试</div>
+                <div class="interview-subtitle">根据您的简历生成针对性面试问题</div>
+            </div>
+            <div class="interview-status">
+                <span class="status-badge status-ready" id="interviewStatus">准备开始</span>
+                <span class="progress-info" id="progressInfo">0/8</span>
+            </div>
+        </header>
+
+        <div id="checkResumeSection">
+            <div class="empty-state">
+                <div class="empty-icon">🔍</div>
+                <h3>正在检测您的面试状态...</h3>
+            </div>
+        </div>
+
+        <div id="resumeInterviewSection" style="display: none;">
+            <div class="resume-interview-card">
+                <div class="resume-interview-icon">🔄</div>
+                <div class="resume-interview-title">检测到您有一场进行中的模拟面试</div>
+                <div class="resume-interview-info">
+                    <p><strong>面试主题：</strong><span id="resumeResumeFileName"></span></p>
+                    <p><strong>进度：</strong><span id="resumeCurrentNo"></span>/<span id="resumeTotalNo"></span></p>
+                    <div class="resume-interview-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="resumeProgressBar"></div>
+                        </div>
+                        <span style="font-size: 0.85rem; color: #666;">已答 <span id="resumeAnsweredCount"></span> 题</span>
+                    </div>
+                    <p><strong>最后更新时间：</strong><span id="resumeLastActiveTime"></span></p>
+                </div>
+                <div class="resume-interview-buttons">
+                    <button class="btn-primary btn-resume" id="btnResumeInterview">继续本次面试</button>
+                    <button class="btn-secondary" id="btnRestartNew">重新开始面试</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="resumeListSection" style="display: none;">
+            <div class="resume-list-section">
+                <div class="resume-list-title">请选择本次模拟面试使用的简历</div>
+                <div id="resumeListContainer"></div>
+                <div class="action-buttons">
+                    <button class="btn-primary btn-upload" id="btnUpload">上传简历</button>
+                    <button class="btn-secondary btn-disabled" id="btnStart">开始模拟面试</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="noResumeSection" style="display: none;">
+            <div class="upload-card">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <div class="empty-icon" style="font-size: 3rem; margin-bottom: 15px;">📭</div>
+                    <h3 style="color: #333; margin: 0 0 10px;">暂无简历</h3>
+                    <p style="color: #666; margin: 0;">请上传简历后开始模拟面试</p>
+                </div>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <p>点击或拖拽文件到此处上传简历</p>
+                    <div class="upload-hint">支持 PDF、DOC、DOCX 格式</div>
+                    <input type="file" id="fileInput" accept=".pdf,.doc,.docx">
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-primary btn-upload" id="btnUpload">上传简历</button>
+                    <button class="btn-secondary btn-disabled" id="btnStart">开始模拟面试</button>
+                </div>
+                <div class="disabled-hint" style="text-align: center;">请先上传简历后再开始模拟面试</div>
+            </div>
+        </div>
+
+        <div id="uploadingSection" style="display: none;">
+            <div class="upload-card">
+                <div class="empty-state">
+                    <div class="empty-icon">⏳</div>
+                    <h3>正在上传简历...</h3>
+                    <p>正在解析，请稍候</p>
+                    <div class="upload-hint">解析完成后将自动刷新简历列表</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="interviewSection" style="display: none;">
+            <div class="chat-area">
+                <div class="chat-header">
+                    <h3>🎯 AI模拟面试</h3>
+                    <button class="btn-secondary btn-exit" id="btnExit">退出面试</button>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <div class="empty-icon">💬</div>
+                        <h3>面试即将开始</h3>
+                        <p>等待AI面试官提出第一个问题...</p>
+                    </div>
+                </div>
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea class="chat-input" id="chatInput" placeholder="请输入您的回答..."></textarea>
+                        <button class="btn-send" id="sendBtn">发送</button>
+                    </div>
+                    <div style="font-size: 0.8rem; color: #999; text-align: right; margin-top: 8px;">
+                        按 Enter 发送 · Ctrl+Enter 换行
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="completeSection" style="display: none;">
+            <div class="chat-area">
+                <div class="chat-header">
+                    <h3>🎉 面试完成</h3>
+                </div>
+                <div class="card-body" style="padding: 25px;">
+                    <div class="complete-card">
+                        <div class="complete-icon">🎊</div>
+                        <div class="complete-title">恭喜完成本轮AI模拟面试！</div>
+                        <div class="complete-subtitle">您已完成全部面试问题</div>
+                        <div class="complete-stats">
+                            <div class="stat-value" id="completedCount">10</div>
+                            <div class="stat-label">已完成题目</div>
+                        </div>
+                        <button class="btn-primary btn-disabled" id="btnGenerateReport">生成AI面试评估</button>
+                        <div class="disabled-hint">该功能将在下一阶段开放</div>
+                        <div class="complete-buttons">
+                            <button class="btn-primary" id="btnRestart">重新开始</button>
+                            <a href="/interview/history" class="btn-secondary">查看历史记录</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">正在准备面试...</div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" style="display: none;"></div>
+
+    <script src="/static/interview.js"></script>
+    <script src="/static/auth-role.js"></script>
+</body>
+</html>

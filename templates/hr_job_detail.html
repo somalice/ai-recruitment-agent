@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位详情 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link active">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hr-job-detail-container">
+        <a href="/hr/jobs" class="hr-back-link">← 返回岗位列表</a>
+
+        <div class="hr-job-detail-card" id="jobDetail">
+            <div class="hr-empty-state">
+                <div class="hr-empty-state-icon">⏳</div>
+                <div class="hr-empty-state-text">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-job.js"></script>
+    <script>
+        const JOB_ID = {{ job_id }};
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobDetailPage(JOB_ID);
+            bindLogout();
+        });
+    </script>
+</body>
+</html>

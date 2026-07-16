@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试管理 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+    <style>
+        .interview-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .interview-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-item {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-item .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-item .stat-label {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+        .filter-section {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: #4a5568;
+            font-weight: 500;
+        }
+
+        .filter-select {
+            padding: 8px 16px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            min-width: 120px;
+        }
+
+        .interview-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .interview-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            transition: box-shadow 0.2s;
+            border-left: 4px solid #667eea;
+        }
+
+        .interview-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .interview-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .interview-info-left {
+            flex: 1;
+        }
+
+        .interview-title-text {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0 0 8px;
+        }
+
+        .interview-meta {
+            font-size: 13px;
+            color: #718096;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .interview-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-accepted {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-scheduled {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .status-ongoing {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-completed {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .status-cancelled {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .status-unknown {
+            background: #e2e8f0;
+            color: #64748b;
+        }
+
+        .interview-body {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .interview-message {
+            font-size: 13px;
+            color: #4a5568;
+            line-height: 1.6;
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 6px;
+        }
+
+        .interview-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .interview-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .interview-empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .interview-empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .interview-empty-state-text {
+            font-size: 16px;
+            color: #718096;
+            margin-bottom: 8px;
+        }
+
+        .interview-empty-state-desc {
+            font-size: 14px;
+            color: #a0aec0;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-container {
+            background: #fff;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a202c;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .hr-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .hr-btn-primary {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .hr-btn-primary:hover {
+            background: #5a67d8;
+        }
+
+        .hr-btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .hr-btn-secondary:hover {
+            background: #cbd5e0;
+        }
+
+        .hr-btn-danger {
+            background: #e53e3e;
+            color: #fff;
+        }
+
+        .hr-btn-danger:hover {
+            background: #c53030;
+        }
+
+        .status-transition-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .status-transition-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .status-transition-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-transition-btn.scheduled {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .status-transition-btn.accepted {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-transition-btn.ongoing {
+            background: #e0e7ff;
+            color: #6366f1;
+        }
+
+        .status-transition-btn.completed {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .status-transition-btn.cancelled {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link active">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="interview-container">
+        <div class="interview-header">
+            <h1 class="interview-title">📅 面试管理</h1>
+            <button class="hr-btn hr-btn-primary" onclick="openCreateModal()">+ 创建面试邀请</button>
+        </div>
+
+        <div class="stats-row" id="statsRow">
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">总邀请</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">待确认</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">已安排</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">进行中</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">已完成</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">-</div>
+                <div class="stat-label">已取消</div>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <div style="display: flex; gap: 8px; margin-right: 16px;">
+                <button class="hr-btn hr-btn-primary" id="tabActive" onclick="switchTab('active')">全部</button>
+                <button class="hr-btn hr-btn-secondary" id="tabArchive" onclick="switchTab('archive')">归档</button>
+            </div>
+            <span class="filter-label">筛选状态:</span>
+            <select class="filter-select" id="statusFilter" onchange="loadInterviews()">
+                <option value="">全部</option>
+                <option value="pending">待确认</option>
+                <option value="accepted">已接受</option>
+                <option value="scheduled">已安排</option>
+                <option value="ongoing">进行中</option>
+                <option value="completed">已完成</option>
+                <option value="cancelled">已取消</option>
+            </select>
+            <button class="hr-btn hr-btn-secondary" onclick="loadInterviews()">🔄 刷新</button>
+        </div>
+
+        <div class="interview-list" id="interviewList">
+            <div class="interview-empty-state">
+                <div class="interview-empty-state-icon">⏳</div>
+                <div class="interview-empty-state-text">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">面试邀请详情</h3>
+                <button class="modal-close" onclick="closeDetailModal()">×</button>
+            </div>
+            <div class="modal-body" id="detailModalBody">
+            </div>
+            <div class="modal-footer" id="detailModalFooter">
+                <button class="hr-btn hr-btn-secondary" onclick="closeDetailModal()">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="createModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">创建面试邀请</h3>
+                <button class="modal-close" onclick="closeCreateModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm">
+                    <div class="form-group">
+                        <label class="form-label">候选人 *</label>
+                        <select class="form-select" id="createCandidateId" required>
+                            <option value="">请选择候选人</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">招聘岗位 *</label>
+                        <select class="form-select" id="createJobId" required>
+                            <option value="">请选择岗位</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试标题</label>
+                        <input type="text" class="form-input" id="createTitle" placeholder="例如：面试邀请 - Python高级开发工程师">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试时间 *</label>
+                        <input type="datetime-local" class="form-input" id="createTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试平台 *</label>
+                        <select class="form-select" id="createPlatform" required>
+                            <option value="">请选择面试平台</option>
+                            <option value="腾讯会议">腾讯会议</option>
+                            <option value="飞书会议">飞书会议</option>
+                            <option value="Zoom">Zoom</option>
+                            <option value="电话">电话</option>
+                            <option value="现场">现场</option>
+                            <option value="其他">其他</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">会议链接</label>
+                        <input type="url" class="form-input" id="createMeetingUrl" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邀请消息</label>
+                        <textarea class="form-textarea" id="createMessage" placeholder="请填写邀请说明..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="hr-btn hr-btn-secondary" onclick="closeCreateModal()">取消</button>
+                <button class="hr-btn hr-btn-primary" onclick="saveCreate()">发送邀请</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="statusModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">修改面试状态</h3>
+                <button class="modal-close" onclick="closeStatusModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="statusInvitationId">
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 14px; color: #718096; margin-bottom: 8px;">当前状态:</div>
+                    <span class="status-badge" id="currentStatusBadge">-</span>
+                </div>
+                <div style="font-size: 14px; font-weight: 500; margin-bottom: 12px;">选择新状态:</div>
+                <div class="status-transition-buttons" id="statusButtons">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="hr-btn hr-btn-secondary" onclick="closeStatusModal()">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">编辑面试邀请</h3>
+                <button class="modal-close" onclick="closeEditModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm">
+                    <input type="hidden" id="editInvitationId">
+                    <div class="form-group">
+                        <label class="form-label">面试标题</label>
+                        <input type="text" class="form-input" id="editTitle" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试时间</label>
+                        <input type="datetime-local" class="form-input" id="editTime">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">面试平台</label>
+                        <input type="text" class="form-input" id="editPlatform">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">会议链接</label>
+                        <input type="url" class="form-input" id="editMeetingUrl">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">邀请说明</label>
+                        <textarea class="form-textarea" id="editMessage"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="hr-btn hr-btn-secondary" onclick="closeEditModal()">取消</button>
+                <button class="hr-btn hr-btn-primary" onclick="saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'active';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            bindLogout();
+            loadStats();
+            loadInterviews();
+        });
+
+        function loadStats() {
+        fetch('/api/hr/interviews/stats', { cache: 'no-cache', credentials: 'include' })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success && data.stats) {
+                    const stats = data.stats;
+                    const statValues = document.querySelectorAll('.stat-value');
+                    statValues[0].textContent = stats.total || 0;
+                    statValues[1].textContent = stats.pending || 0;
+                    statValues[2].textContent = stats.scheduled || 0;
+                    statValues[3].textContent = stats.ongoing || 0;
+                    statValues[4].textContent = stats.completed || 0;
+                    statValues[5].textContent = stats.cancelled || 0;
+                }
+            })
+            .catch(err => console.error('Load stats error:', err));
+    }
+
+        function loadInterviews() {
+            const status = document.getElementById('statusFilter').value;
+            let url = '';
+            
+            if (currentTab === 'archive') {
+                url = '/api/hr/interviews/archive';
+            } else {
+                url = status ? `/api/hr/interviews?status=${status}` : '/api/hr/interviews';
+            }
+            
+            fetch(url, { cache: 'no-cache', credentials: 'include' })
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}`);
+                }
+                return res.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    renderInterviews(data.invitations);
+                } else {
+                    showEmptyState(data.error || '加载失败');
+                }
+            })
+            .catch(err => {
+                console.error('Load interviews error:', err);
+                showEmptyState('加载失败');
+            });
+        }
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tabActive').className = tab === 'active' ? 'hr-btn hr-btn-primary' : 'hr-btn hr-btn-secondary';
+            document.getElementById('tabArchive').className = tab === 'archive' ? 'hr-btn hr-btn-primary' : 'hr-btn hr-btn-secondary';
+            loadInterviews();
+        }
+
+        function renderInterviews(invitations) {
+            const container = document.getElementById('interviewList');
+            
+            if (!invitations || invitations.length === 0) {
+                showEmptyState(currentTab === 'archive' ? '暂无归档记录' : '暂无面试邀请');
+                return;
+            }
+
+            container.innerHTML = invitations.map(inv => {
+                const statusClass = `status-${getStatusClass(inv.status)}`;
+                const statusLabel = getStatusLabel(inv.status);
+                const interviewTime = inv.interview_time ? formatDateTime(inv.interview_time) : '-';
+                const isCompletedOrCancelled = inv.status === 'completed' || inv.status === 'cancelled';
+                const showArchiveBtn = !inv.is_archived && isCompletedOrCancelled;
+                const showDeleteBtn = currentTab === 'archive';
+                
+                return `
+                    <div class="interview-card">
+                        <div class="interview-header-row">
+                            <div class="interview-info-left">
+                                <div class="interview-title-text">${escapeHtml(inv.interview_title)}</div>
+                                <div class="interview-meta">
+                                    <div class="interview-meta-item">👤 ${escapeHtml(inv.candidate_name || '-')}</div>
+                                    <div class="interview-meta-item">💼 ${escapeHtml(inv.job_title || '-')}</div>
+                                    <div class="interview-meta-item">📅 ${interviewTime}</div>
+                                    <div class="interview-meta-item">💻 ${escapeHtml(inv.interview_platform || '-')}</div>
+                                </div>
+                            </div>
+                            <span class="status-badge ${statusClass}">${statusLabel}</span>
+                        </div>
+                        <div class="interview-body">
+                            ${inv.message ? `<div class="interview-message">📝 ${escapeHtml(inv.message)}</div>` : ''}
+                        </div>
+                        <div class="interview-footer">
+                            <div style="font-size: 12px; color: #a0aec0;">
+                                创建于 ${formatDate(inv.created_at)} | HR: ${escapeHtml(inv.hr_name || '-')}
+                                ${inv.is_archived ? ' | 📁 已归档' : ''}
+                            </div>
+                            <div class="interview-actions">
+                                <button class="hr-btn hr-btn-secondary" onclick="showDetail(${inv.id})">详情</button>
+                                ${!inv.status.includes('completed') && !inv.status.includes('cancelled') ? `
+                                    <button class="hr-btn hr-btn-secondary" onclick="openEditModal(${inv.id})">编辑</button>
+                                    <button class="hr-btn hr-btn-primary" onclick="openStatusModal(${inv.id})">修改状态</button>
+                                ` : ''}
+                                ${showArchiveBtn ? `<button class="hr-btn hr-btn-secondary" onclick="archiveInterview(${inv.id})">归档</button>` : ''}
+                                ${showDeleteBtn ? `<button class="hr-btn hr-btn-danger" onclick="deleteArchivedInterview(${inv.id})">删除</button>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showEmptyState(text) {
+            const container = document.getElementById('interviewList');
+            container.innerHTML = `
+                <div class="interview-empty-state">
+                    <div class="interview-empty-state-icon">📭</div>
+                    <div class="interview-empty-state-text">${text}</div>
+                    <div class="interview-empty-state-desc">从岗位匹配中选择候选人发送面试邀请</div>
+                </div>
+            `;
+        }
+
+        function showDetail(invitationId) {
+            fetch(`/api/hr/interviews/${invitationId}`, { cache: 'no-cache', credentials: 'include' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.invitation) {
+                        renderDetail(data.invitation);
+                        document.getElementById('detailModal').classList.add('active');
+                    }
+                })
+                .catch(err => console.error('Load detail error:', err));
+        }
+
+        function renderDetail(inv) {
+            const body = document.getElementById('detailModalBody');
+            const footer = document.getElementById('detailModalFooter');
+            
+            const statusClass = `status-${getStatusClass(inv.status)}`;
+            const statusLabel = getStatusLabel(inv.status);
+            const interviewTime = inv.interview_time ? formatDateTime(inv.interview_time) : '-';
+            
+            let statusButtons = '';
+            if (!inv.status.includes('completed') && !inv.status.includes('cancelled')) {
+                let btnHtml = '';
+                if (inv.status === 'pending') {
+                    btnHtml += `<button class="status-transition-btn scheduled" onclick="updateStatus(${inv.id}, 'scheduled')">安排面试</button>`;
+                }
+                if (inv.status === 'accepted') {
+                    btnHtml += `<button class="status-transition-btn scheduled" onclick="updateStatus(${inv.id}, 'scheduled')">安排面试</button>`;
+                    btnHtml += `<button class="status-transition-btn ongoing" onclick="updateStatus(${inv.id}, 'ongoing')">开始面试</button>`;
+                }
+                if (inv.status === 'scheduled') {
+                    btnHtml += `<button class="status-transition-btn ongoing" onclick="updateStatus(${inv.id}, 'ongoing')">开始面试</button>`;
+                }
+                if (inv.status === 'ongoing') {
+                    btnHtml += `<button class="status-transition-btn completed" onclick="updateStatus(${inv.id}, 'completed')">完成面试</button>`;
+                }
+                btnHtml += `<button class="status-transition-btn cancelled" onclick="cancelInterview(${inv.id})">取消面试</button>`;
+                
+                statusButtons = `
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+                        <div style="font-size: 14px; font-weight: 500; margin-bottom: 10px;">更新状态:</div>
+                        <div class="status-transition-buttons">
+                            ${btnHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            body.innerHTML = `
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">${escapeHtml(inv.interview_title)}</div>
+                    <span class="status-badge ${statusClass}">${statusLabel}</span>
+                </div>
+                
+                <div style="display: grid; gap: 12px;">
+                    <div><strong>候选人:</strong> ${escapeHtml(inv.candidate_name || '-')}</div>
+                    <div><strong>候选人邮箱:</strong> ${escapeHtml(inv.candidate_email || '-')}</div>
+                    <div><strong>候选人电话:</strong> ${escapeHtml(inv.candidate_phone || '-')}</div>
+                    <div><strong>岗位:</strong> ${escapeHtml(inv.job_title || '-')}</div>
+                    <div><strong>部门:</strong> ${escapeHtml(inv.job_department || '-')}</div>
+                    <div><strong>面试时间:</strong> ${interviewTime}</div>
+                    <div><strong>面试平台:</strong> ${escapeHtml(inv.interview_platform || '-')}</div>
+                    <div><strong>会议链接:</strong> ${inv.meeting_url ? `<a href="${inv.meeting_url}" target="_blank" style="color: #667eea;">${escapeHtml(inv.meeting_url)}</a>` : '-'}</div>
+                    <div><strong>HR:</strong> ${escapeHtml(inv.hr_name || '-')}</div>
+                    <div><strong>创建时间:</strong> ${formatDateTime(inv.created_at)}</div>
+                </div>
+                
+                ${inv.message ? `
+                    <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #f0f0f0;">
+                        <div style="font-weight: 500; margin-bottom: 8px;">邀请说明</div>
+                        <div style="background: #f7fafc; padding: 12px; border-radius: 6px; font-size: 14px; line-height: 1.6;">
+                            ${escapeHtml(inv.message)}
+                        </div>
+                    </div>
+                ` : ''}
+                
+                ${statusButtons}
+            `;
+
+            footer.innerHTML = `
+                <button class="hr-btn hr-btn-secondary" onclick="closeDetailModal()">关闭</button>
+            `;
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.remove('active');
+        }
+
+        function openStatusModal(invitationId) {
+            fetch(`/api/hr/interviews/${invitationId}`, { cache: 'no-cache', credentials: 'include' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.invitation) {
+                        const inv = data.invitation;
+                        document.getElementById('statusInvitationId').value = inv.id;
+                        
+                        const statusBadge = document.getElementById('currentStatusBadge');
+                        statusBadge.className = `status-badge ${getStatusClass(inv.status)}`;
+                        statusBadge.textContent = getStatusLabel(inv.status);
+                        
+                        const statusButtons = document.getElementById('statusButtons');
+                        let buttonsHtml = '';
+                        
+                        if (inv.status === 'pending') {
+                            buttonsHtml += `<button class="status-transition-btn scheduled" onclick="updateStatus(${inv.id}, 'scheduled')">安排面试</button>`;
+                        }
+                        
+                        if (inv.status === 'accepted') {
+                            buttonsHtml += `<button class="status-transition-btn scheduled" onclick="updateStatus(${inv.id}, 'scheduled')">安排面试</button>`;
+                            buttonsHtml += `<button class="status-transition-btn ongoing" onclick="updateStatus(${inv.id}, 'ongoing')">开始面试</button>`;
+                        }
+                        
+                        if (inv.status === 'scheduled') {
+                            buttonsHtml += `<button class="status-transition-btn ongoing" onclick="updateStatus(${inv.id}, 'ongoing')">开始面试</button>`;
+                        }
+                        
+                        if (inv.status === 'ongoing') {
+                            buttonsHtml += `<button class="status-transition-btn completed" onclick="updateStatus(${inv.id}, 'completed')">完成面试</button>`;
+                        }
+                        
+                        buttonsHtml += `<button class="status-transition-btn cancelled" onclick="cancelInterview(${inv.id})">取消面试</button>`;
+                        statusButtons.innerHTML = buttonsHtml;
+                        
+                        document.getElementById('statusModal').classList.add('active');
+                    }
+                })
+                .catch(err => console.error('Load status data error:', err));
+        }
+
+        function closeStatusModal() {
+            document.getElementById('statusModal').classList.remove('active');
+        }
+
+        function openCreateModal() {
+            document.getElementById('createForm').reset();
+            loadCandidates();
+            loadJobs();
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('createForm').reset();
+        }
+
+        function loadCandidates() {
+            fetch('/api/hr/talent', { cache: 'no-cache', credentials: 'include' })
+                .then(res => res.json())
+                .then(data => {
+                    const select = document.getElementById('createCandidateId');
+                    if (data.success && data.talents && data.talents.length > 0) {
+                        select.innerHTML = '<option value="">请选择候选人</option>';
+                        data.talents.forEach(c => {
+                            const option = document.createElement('option');
+                            option.value = c.id;
+                            option.textContent = `${c.name}${c.email ? ' (' + c.email + ')' : ''}`;
+                            select.appendChild(option);
+                        });
+                    } else {
+                        select.innerHTML = '<option value="">暂无候选人，请先在人才库添加候选人</option>';
+                    }
+                })
+                .catch(err => {
+                    console.error('Load candidates error:', err);
+                    const select = document.getElementById('createCandidateId');
+                    select.innerHTML = '<option value="">加载候选人失败</option>';
+                });
+        }
+
+        function loadJobs() {
+            fetch('/api/hr/jobs?status=published', { cache: 'no-cache', credentials: 'include' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.jobs) {
+                        const select = document.getElementById('createJobId');
+                        select.innerHTML = '<option value="">请选择岗位</option>';
+                        data.jobs.forEach(j => {
+                            const option = document.createElement('option');
+                            option.value = j.id;
+                            option.textContent = `${j.title} (${j.department})`;
+                            select.appendChild(option);
+                        });
+                    }
+                })
+                .catch(err => console.error('Load jobs error:', err));
+        }
+
+        function saveCreate() {
+            const candidateId = document.getElementById('createCandidateId').value;
+            const jobId = document.getElementById('createJobId').value;
+            
+            if (!candidateId || !jobId) {
+                alert('请选择候选人和岗位');
+                return;
+            }
+
+            const data = {
+                candidate_id: parseInt(candidateId),
+                job_id: parseInt(jobId),
+                interview_title: document.getElementById('createTitle').value || '',
+                interview_time: document.getElementById('createTime').value,
+                interview_platform: document.getElementById('createPlatform').value,
+                meeting_url: document.getElementById('createMeetingUrl').value || '',
+                message: document.getElementById('createMessage').value || ''
+            };
+
+            fetch('/api/hr/interviews', {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeCreateModal();
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Create invitation error:', err);
+                alert('创建失败');
+            });
+        }
+
+        function openEditModal(invitationId) {
+            fetch(`/api/hr/interviews/${invitationId}`, { cache: 'no-cache', credentials: 'include' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success && data.invitation) {
+                        const inv = data.invitation;
+                        document.getElementById('editInvitationId').value = inv.id;
+                        document.getElementById('editTitle').value = inv.interview_title;
+                        document.getElementById('editTime').value = inv.interview_time ? convertToLocalDateTime(inv.interview_time) : '';
+                        document.getElementById('editPlatform').value = inv.interview_platform || '';
+                        document.getElementById('editMeetingUrl').value = inv.meeting_url || '';
+                        document.getElementById('editMessage').value = inv.message || '';
+                        document.getElementById('editModal').classList.add('active');
+                    }
+                })
+                .catch(err => console.error('Load edit data error:', err));
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('editForm').reset();
+        }
+
+        function saveEdit() {
+            const invitationId = document.getElementById('editInvitationId').value;
+            const data = {
+                interview_title: document.getElementById('editTitle').value,
+                interview_time: document.getElementById('editTime').value,
+                interview_platform: document.getElementById('editPlatform').value,
+                meeting_url: document.getElementById('editMeetingUrl').value,
+                message: document.getElementById('editMessage').value
+            };
+
+            fetch(`/api/hr/interviews/${invitationId}`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeEditModal();
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Save edit error:', err);
+                alert('保存失败');
+            });
+        }
+
+        function updateStatus(invitationId, status) {
+            if (!confirm(`确定要将状态更新为"${getStatusLabel(status)}"吗？`)) return;
+
+            fetch(`/api/hr/interviews/${invitationId}/status`, {
+                method: 'PUT',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status })
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeDetailModal();
+                    closeStatusModal();
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Update status error:', err);
+                alert('更新状态失败');
+            });
+        }
+
+        function cancelInterview(invitationId) {
+            if (!confirm('确定要取消此面试邀请吗？')) return;
+
+            fetch(`/api/hr/interviews/${invitationId}/cancel`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    closeDetailModal();
+                    closeStatusModal();
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Cancel interview error:', err);
+                alert('取消失败');
+            });
+        }
+
+        function archiveInterview(invitationId) {
+            if (!confirm('确定要归档此面试记录吗？')) return;
+
+            fetch(`/api/hr/interviews/${invitationId}/archive`, {
+                method: 'PATCH',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Archive interview error:', err);
+                alert('归档失败');
+            });
+        }
+
+        function deleteArchivedInterview(invitationId) {
+            if (!confirm('确认删除该历史面试记录吗？删除后无法恢复')) return;
+
+            fetch(`/api/hr/interviews/archive/${invitationId}`, {
+                method: 'DELETE',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    loadInterviews();
+                    loadStats();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Delete interview error:', err);
+                alert('删除失败');
+            });
+        }
+
+        function getStatusClass(status) {
+            const validStatuses = ['pending', 'accepted', 'scheduled', 'ongoing', 'completed', 'cancelled'];
+            return validStatuses.includes(status) ? status : 'unknown';
+        }
+
+        function getStatusLabel(status) {
+            const labels = {
+                'pending': '待确认',
+                'accepted': '已接受',
+                'scheduled': '已安排',
+                'ongoing': '进行中',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+            const label = labels[status];
+            if (!label) {
+                console.warn('未知面试状态:', status);
+                return '未知状态';
+            }
+            return label;
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function convertToLocalDateTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = (date.getMonth() + 1).toString().padStart(2, '0');
+            const day = date.getDate().toString().padStart(2, '0');
+            const hour = date.getHours().toString().padStart(2, '0');
+            const minute = date.getMinutes().toString().padStart(2, '0');
+            return `${year}-${month}-${day}T${hour}:${minute}`;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        async function bindLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', async function() {
+                if (!confirm('确定要退出登录吗？')) return;
+                try {
+                    await fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include' });
+                } catch (e) {}
+                window.location.href = '/login';
+            });
+        }
+    </script>
+</body>
+</html>

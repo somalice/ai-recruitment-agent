@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>候选人登录 - AI招聘平台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘平台</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/login" class="nav-link active">🔑 登录</a>
+                <a href="/register" class="nav-link">📝 注册</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">🔐</div>
+                <h1 class="login-title">AI招聘平台</h1>
+                <p class="login-subtitle">候选人登录</p>
+            </div>
+
+            <div class="login-error" id="loginError"></div>
+
+            <form id="loginForm" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label" for="username">用户名</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="form-input"
+                        placeholder="请输入用户名"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">密码</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-input"
+                        placeholder="请输入密码"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="login-btn" id="loginBtn">
+                    <span id="loginBtnText">登 录</span>
+                </button>
+            </form>
+
+            <div class="login-footer-link">
+                <a href="/register">没有账号？立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginBtnText = document.getElementById('loginBtnText');
+        const loginError = document.getElementById('loginError');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+
+        function showError(message) {
+            loginError.textContent = message;
+            loginError.classList.add('show');
+            usernameInput.classList.add('error');
+            passwordInput.classList.add('error');
+        }
+
+        function clearError() {
+            loginError.classList.remove('show');
+            usernameInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+        }
+
+        function setLoading(loading) {
+            loginBtn.disabled = loading;
+            loginBtnText.textContent = loading ? '登录中...' : '登 录';
+        }
+
+        loginForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearError();
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            if (!username || !password) {
+                showError('用户名和密码不能为空');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await fetch('/api/auth/candidate/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username, password: password })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    localStorage.setItem('ai_recruitment_current_role', 'candidate');
+                    window.location.href = '/dashboard';
+                } else {
+                    showError(data.message || '登录失败，请检查用户名和密码');
+                }
+            } catch (error) {
+                showError('网络异常，请稍后重试');
+                console.error('Login error:', error);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        usernameInput.addEventListener('input', clearError);
+        passwordInput.addEventListener('input', clearError);
+    </script>
+</body>
+</html>

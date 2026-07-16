@@ -50,3 +50,22 @@ dist/
 
 # FAISS database files (local vector store)
 faiss_index/
+
+# Database files
+*.sqlite
+*.db
+data/*.sqlite
+data/*.db
+
+# Resume files
+resumes/*.pdf
+resumes/*.docx
+resumes/*.doc
+resumes/*.txt
+
+# Trae rules
+.trae/
+
+# HuggingFace models cache
+models/models--*/
+models/.no_exist/

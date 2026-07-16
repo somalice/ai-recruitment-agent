@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Dashboard - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <style>
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .welcome-content {
+            flex: 1;
+        }
+
+        .welcome-greeting {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .profile-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px 30px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .profile-avatar {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .profile-info h4 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .profile-info p {
+            margin: 5px 0 0;
+            font-size: 0.85rem;
+            opacity: 0.8;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 30px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .action-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .action-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .action-desc {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .card-body {
+            padding: 20px 25px;
+        }
+
+        .list-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item-info h4 {
+            margin: 0 0 5px;
+            font-size: 0.95rem;
+        }
+
+        .list-item-info p {
+            margin: 0;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .list-item-meta {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .view-link {
+            font-size: 0.75rem;
+            color: #667eea;
+            font-weight: 500;
+        }
+
+        .list-item:hover .view-link {
+            text-decoration: underline;
+        }
+
+        .score-high {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .score-medium {
+            background: #feebc8;
+            color: #744210;
+        }
+
+        .score-low {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-pending {
+            background: #ebf8ff;
+            color: #2c5282;
+        }
+
+        .status-processed {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-scheduled {
+            background: #e6fffa;
+            color: #234e52;
+        }
+
+        .status-completed {
+            background: #faf5ff;
+            color: #553c9a;
+        }
+
+        .status-failed {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            padding: 4px 10px;
+            background: #f0f0ff;
+            color: #667eea;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 1000px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-header {
+                padding: 25px;
+            }
+
+            .welcome-greeting {
+                font-size: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link active">🏠 工作台</a>
+                <a href="/consult" class="nav-link">💬 智能咨询</a>
+                <a href="/resume" class="nav-link">📄 简历中心</a>
+                <a href="/interview" class="nav-link">🎯 AI面试</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <header class="dashboard-header">
+            <div class="welcome-content">
+                <div class="welcome-greeting" id="welcomeGreeting">欢迎回来！</div>
+                <div class="welcome-subtitle" id="welcomeSubtitle">这是您的招聘工作台，查看您的招聘进度和历史记录</div>
+            </div>
+            <div class="profile-card" id="profileCard" title="点击查看用户中心">
+                <div class="profile-avatar">👤</div>
+                <div class="profile-info">
+                    <h4 id="profileName">候选人</h4>
+                    <p id="profileEmail"></p>
+                </div>
+                <div class="user-dropdown" id="userDropdown">
+                    <div class="user-dropdown-item" onclick="window.location.href='/dashboard'">
+                        <span>👤</span> 个人中心
+                    </div>
+                    <div class="user-dropdown-divider"></div>
+                    <div class="user-dropdown-item" onclick="window.location.href='/login'">
+                        <span>🔐</span> HR登录入口
+                        <span class="user-dropdown-badge">招聘管理</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <div class="stat-value" id="resumeCount">0</div>
+                <div class="stat-label">上传简历</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value" id="interviewCount">0</div>
+                <div class="stat-label">面试记录</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📅</div>
+                <div class="stat-value" id="invitationCount">0</div>
+                <div class="stat-label">面试邀请</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-value" id="evaluationCount">0</div>
+                <div class="stat-label">评估报告</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-value" id="avgScore">0</div>
+                <div class="stat-label">平均评分</div>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <a href="/consult" class="action-card">
+                <div class="action-icon">💬</div>
+                <div class="action-title">智能咨询</div>
+                <div class="action-desc">获取招聘相关问题解答</div>
+            </a>
+            <a href="/resume" class="action-card">
+                <div class="action-icon">📄</div>
+                <div class="action-title">上传简历</div>
+                <div class="action-desc">上传并分析您的简历</div>
+            </a>
+            <a href="/interview" class="action-card">
+                <div class="action-icon">🎯</div>
+                <div class="action-title">AI面试</div>
+                <div class="action-desc">开始模拟面试</div>
+            </a>
+            <a href="/interview/history" class="action-card">
+                <div class="action-icon">📊</div>
+                <div class="action-title">查看报告</div>
+                <div class="action-desc">查看面试评估报告</div>
+            </a>
+        </div>
+
+        <div class="main-content">
+            <div class="left-panel">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>📄 最近上传简历</h3>
+                        <a href="/resume" style="font-size: 0.85rem; color: #667eea;">查看全部</a>
+                    </div>
+                    <div class="card-body" id="recentResumesList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>暂无上传的简历</p>
+                            <p style="font-size: 0.85rem;">点击上方"上传简历"开始</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>🎯 最近面试记录</h3>
+                        <a href="/interview/history" style="font-size: 0.85rem; color: #667eea;">查看全部</a>
+                    </div>
+                    <div class="card-body" id="recentInterviewsList">
+                        <div class="empty-state">
+                            <div class="empty-icon">💼</div>
+                            <p>暂无面试记录</p>
+                            <p style="font-size: 0.85rem;">完成简历分析后可进行模拟面试</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>📅 我的面试邀请</h3>
+                    </div>
+                    <div class="card-body" id="interviewInvitationsList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📭</div>
+                            <p>暂无面试邀请</p>
+                            <p style="font-size: 0.85rem;">HR会通过面试邀请通知您参加面试</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>📊 最近评估</h3>
+                        <a href="/interview/history" style="font-size: 0.85rem; color: #667eea;">查看全部</a>
+                    </div>
+                    <div class="card-body" id="recentEvaluationsList">
+                        <div class="empty-state">
+                            <div class="empty-icon">📈</div>
+                            <p>暂无评估记录</p>
+                            <p style="font-size: 0.85rem;">完成面试后生成评估报告</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <div class="card-header">
+                        <h3>👤 个人信息</h3>
+                        <a href="#" style="font-size: 0.85rem; color: #667eea;">编辑</a>
+                    </div>
+                    <div class="card-body">
+                        <div style="margin-bottom: 15px;">
+                            <h4 style="margin: 0 0 5px;">基本信息</h4>
+                            <p style="margin: 0; font-size: 0.9rem;">姓名：<span id="infoName">候选人</span></p>
+                            <p style="margin: 0; font-size: 0.9rem;">邮箱：<span id="infoEmail">-</span></p>
+                            <p style="margin: 0; font-size: 0.9rem;">电话：<span id="infoPhone">-</span></p>
+                            <p style="margin: 0; font-size: 0.9rem;">工作年限：<span id="infoWorkYears">0</span>年</p>
+                        </div>
+                        <div>
+                            <h4 style="margin: 0 0 10px;">技能标签</h4>
+                            <div class="skills-tags" id="infoSkills">
+                                <span class="skill-tag">暂无技能</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>© 2026 AI智能招聘系统 · Candidate Dashboard</p>
+                <p class="footer-tech">技术栈：Python · Flask · SQLAlchemy</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/candidate/dashboard', {
+                credentials: 'include'
+            })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Dashboard data:', data);
+                    if (data.success) {
+                        renderDashboard(data.data);
+                    } else {
+                        console.error('Failed to load dashboard:', data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading dashboard:', error);
+                });
+        });
+
+        function renderDashboard(data) {
+            if (data.welcome) {
+                document.getElementById('welcomeGreeting').textContent = data.welcome.greeting;
+                document.getElementById('welcomeSubtitle').textContent = data.welcome.subtitle;
+            }
+
+            if (data.profile) {
+                document.getElementById('profileName').textContent = data.profile.name;
+                document.getElementById('profileEmail').textContent = data.profile.email || '未设置';
+                document.getElementById('infoName').textContent = data.profile.name;
+                document.getElementById('infoEmail').textContent = data.profile.email || '-';
+                document.getElementById('infoPhone').textContent = data.profile.phone || '-';
+                document.getElementById('infoWorkYears').textContent = data.profile.work_years;
+
+                const skillsContainer = document.getElementById('infoSkills');
+                if (data.profile.skills && data.profile.skills.length > 0) {
+                    skillsContainer.innerHTML = data.profile.skills.map(skill => 
+                        `<span class="skill-tag">${skill}</span>`
+                    ).join('');
+                } else {
+                    skillsContainer.innerHTML = '<span class="skill-tag">暂无技能</span>';
+                }
+            }
+
+            document.getElementById('resumeCount').textContent = data.resume_stats ? data.resume_stats.total : 0;
+            document.getElementById('interviewCount').textContent = data.recent_interviews ? data.recent_interviews.length : 0;
+            document.getElementById('invitationCount').textContent = data.interview_invitations ? data.interview_invitations.length : 0;
+            document.getElementById('evaluationCount').textContent = data.recent_evaluations ? data.recent_evaluations.length : 0;
+
+            if (data.resume_stats && data.resume_stats.avg_score && data.resume_stats.avg_score > 0) {
+                document.getElementById('avgScore').textContent = data.resume_stats.avg_score;
+            } else if (data.recent_evaluations && data.recent_evaluations.length > 0) {
+                const totalScore = data.recent_evaluations.reduce((sum, evalItem) => sum + evalItem.total_score, 0);
+                const avgScore = Math.round(totalScore / data.recent_evaluations.length);
+                document.getElementById('avgScore').textContent = avgScore;
+            } else {
+                document.getElementById('avgScore').textContent = '-';
+            }
+
+            renderRecentResumes(data.recent_resumes || []);
+            renderRecentInterviews(data.recent_interviews || []);
+            renderInterviewInvitations(data.interview_invitations || []);
+            renderRecentEvaluations(data.recent_evaluations || []);
+        }
+
+        function renderRecentResumes(resumes) {
+            const container = document.getElementById('recentResumesList');
+            if (resumes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>暂无上传的简历</p>
+                        <p style="font-size: 0.85rem;">点击上方"上传简历"开始</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = resumes.map(resume => `
+                <div class="list-item">
+                    <div class="list-item-info">
+                        <h4>${resume.name}</h4>
+                        <p>${resume.work_years}年工作经验 · ${formatDate(resume.created_at)}</p>
+                        <div class="skills-tags" style="margin-top: 5px;">
+                            ${resume.skills.slice(0, 3).map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+                        </div>
+                    </div>
+                    <div class="list-item-meta">
+                        <span class="status-badge ${getResumeStatusClass(resume.status)}">${getResumeStatusText(resume.status)}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderRecentInterviews(interviews) {
+            const container = document.getElementById('recentInterviewsList');
+            if (interviews.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">💼</div>
+                        <p>暂无面试记录</p>
+                        <p style="font-size: 0.85rem;">完成简历分析后可进行模拟面试</p>
+                        <a href="/interview" style="display: inline-block; margin-top: 15px; padding: 10px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">开始模拟面试</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = interviews.map(interview => `
+                <a href="/interview/history/${interview.id}" class="list-item" style="text-decoration: none; color: inherit;">
+                    <div class="list-item-info">
+                        <h4>面试记录 #${interview.id}</h4>
+                        <p>${interview.answered_count}/${interview.total_questions}个问题 · ${formatDate(interview.created_at)}</p>
+                    </div>
+                    <div class="list-item-meta">
+                        <span class="status-badge ${getInterviewStatusClass(interview.status)}">${getInterviewStatusText(interview.status)}</span>
+                    </div>
+                </a>
+            `).join('');
+        }
+
+        function renderRecentEvaluations(evaluations) {
+            const container = document.getElementById('recentEvaluationsList');
+            if (evaluations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📈</div>
+                        <p>暂无评估记录</p>
+                        <p style="font-size: 0.85rem;">完成面试后生成评估报告</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = evaluations.map(evalItem => `
+                <div class="list-item" style="cursor: pointer;" onclick="window.location.href='/interview/history/${evalItem.interview_id}'">
+                    <div class="list-item-info">
+                        <h4>${evalItem.job_title}</h4>
+                        <p>${evalItem.recommendation} · ${formatDate(evalItem.created_at)}</p>
+                    </div>
+                    <div class="list-item-meta">
+                        <span class="score-badge ${getScoreClass(evalItem.total_score)}">${evalItem.total_score}分</span>
+                        <span class="view-link">查看详情 →</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function getResumeStatusClass(status) {
+            const classes = {
+                'uploaded': 'status-pending',
+                'ocr': 'status-pending',
+                'parsing': 'status-pending',
+                'structured': 'status-pending',
+                'embedding': 'status-pending',
+                'analyzing': 'status-pending',
+                'completed': 'status-completed',
+                'failed': 'status-failed'
+            };
+            return classes[status] || 'status-pending';
+        }
+
+        function getResumeStatusText(status) {
+            const texts = {
+                'uploaded': '已上传',
+                'ocr': 'OCR识别中',
+                'parsing': '解析中',
+                'structured': '结构化处理中',
+                'embedding': '生成Embedding',
+                'analyzing': 'AI分析中',
+                'completed': '已完成',
+                'failed': '失败'
+            };
+            return texts[status] || status;
+        }
+
+        function getInterviewStatusClass(status) {
+            const classes = {
+                'created': 'status-pending',
+                'in_progress': 'status-processed',
+                'ongoing': 'status-processed',
+                'completed': 'status-completed',
+                'scheduled': 'status-scheduled',
+                'pending': 'status-pending'
+            };
+            return classes[status] || 'status-pending';
+        }
+
+        function getInterviewStatusText(status) {
+            const texts = {
+                'created': '已创建',
+                'in_progress': '进行中',
+                'ongoing': '进行中',
+                'completed': '已完成',
+                'scheduled': '已安排',
+                'pending': '进行中'
+            };
+            return texts[status] || status;
+        }
+
+        function getScoreClass(score) {
+            if (score >= 80) return 'score-high';
+            if (score >= 60) return 'score-medium';
+            return 'score-low';
+        }
+
+        function renderInterviewInvitations(invitations) {
+            const container = document.getElementById('interviewInvitationsList');
+            if (invitations.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <p>暂无面试邀请</p>
+                        <p style="font-size: 0.85rem;">HR会通过面试邀请通知您参加面试</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = invitations.map(inv => {
+                const canRespond = ['pending'].includes(inv.status);
+                const actions = canRespond ? `
+                    <div style="display: flex; gap: 8px; margin-top: 10px;">
+                        <button style="padding: 5px 15px; font-size: 0.75rem; background: #48bb78; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="acceptInvitation(${inv.id})">接受</button>
+                        <button style="padding: 5px 15px; font-size: 0.75rem; background: #fc8181; color: white; border: none; border-radius: 4px; cursor: pointer;" onclick="rejectInvitation(${inv.id})">拒绝</button>
+                    </div>
+                ` : '';
+                return `
+                    <div class="list-item">
+                        <div class="list-item-info">
+                            <h4>${escapeHtml(inv.interview_title)}</h4>
+                            <p>💼 ${escapeHtml(inv.job_title || '-')}</p>
+                            <p>📅 ${inv.interview_time ? formatDateTime(inv.interview_time) : '未安排时间'}</p>
+                            ${inv.message ? `<p style="font-size: 0.85rem; color: #666;">📝 ${escapeHtml(inv.message)}</p>` : ''}
+                        </div>
+                        <div class="list-item-meta">
+                            <span class="status-badge ${getInvitationStatusClass(inv.status)}">${getInvitationStatusText(inv.status)}</span>
+                            ${actions}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getInvitationStatusClass(status) {
+            const classes = {
+                'pending': 'status-pending',
+                'accepted': 'status-processed',
+                'scheduled': 'status-scheduled',
+                'ongoing': 'status-processed',
+                'completed': 'status-completed',
+                'cancelled': 'status-failed'
+            };
+            return classes[status] || 'status-pending';
+        }
+
+        function getInvitationStatusText(status) {
+            const texts = {
+                'pending': '待确认',
+                'accepted': '已接受',
+                'scheduled': '已安排',
+                'ongoing': '进行中',
+                'completed': '已完成',
+                'cancelled': '已取消'
+            };
+            const text = texts[status];
+            if (!text) {
+                console.warn('未知面试邀请状态:', status);
+                return '未知状态';
+            }
+            return text;
+        }
+
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function acceptInvitation(invitationId) {
+            if (!confirm('确认接受该面试邀请吗？')) return;
+            
+            fetch(`/api/candidate/interview-invitations/${invitationId}/accept`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    window.location.reload();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Accept invitation error:', err);
+                alert('接受邀请失败');
+            });
+        }
+
+        function rejectInvitation(invitationId) {
+            if (!confirm('确认拒绝该面试邀请吗？')) return;
+            
+            fetch(`/api/candidate/interview-invitations/${invitationId}/reject`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(res => res.json())
+            .then(result => {
+                if (result.success) {
+                    alert(result.message);
+                    window.location.reload();
+                } else {
+                    alert(result.error);
+                }
+            })
+            .catch(err => {
+                console.error('Reject invitation error:', err);
+                alert('拒绝邀请失败');
+            });
+        }
+
+        // 用户头像下拉菜单
+        (function() {
+            const card = document.getElementById('profileCard');
+            const dropdown = document.getElementById('userDropdown');
+            if (!card || !dropdown) return;
+
+            card.addEventListener('click', function(e) {
+                e.stopPropagation();
+                dropdown.classList.toggle('show');
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!card.contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+
+            dropdown.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+        })();
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+    </script>
+    <script src="/static/auth-role.js"></script>
+</body>
+</html>

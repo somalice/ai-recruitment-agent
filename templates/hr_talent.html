@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人才库 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+    <link rel="stylesheet" href="/static/hr-talent.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link active">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="talent-container">
+        <!-- 顶部统计 -->
+        <div class="talent-stats" id="talentStats">
+            <div class="hr-stat-card"><div class="hr-stat-number">-</div><div class="hr-stat-label">人才总数</div></div>
+            <div class="hr-stat-card parsed"><div class="hr-stat-number">-</div><div class="hr-stat-label">已完成解析</div></div>
+            <div class="hr-stat-card interviewing"><div class="hr-stat-number">-</div><div class="hr-stat-label">面试中</div></div>
+            <div class="hr-stat-card finished"><div class="hr-stat-number">-</div><div class="hr-stat-label">面试完成</div></div>
+            <div class="hr-stat-card evaluated"><div class="hr-stat-number">-</div><div class="hr-stat-label">已评估</div></div>
+        </div>
+
+        <!-- 搜索与筛选栏 -->
+        <div class="talent-toolbar">
+            <div class="talent-search-row">
+                <input type="text" class="talent-search-input" id="searchInput" placeholder="🔍 搜索姓名 / 手机号 / 邮箱 / 技能..." oninput="onSearchInput()">
+                <input type="text" class="talent-exp-input" id="experienceInput" placeholder="工作年限(如3或3-5)" oninput="onSearchInput()">
+                <input type="text" class="talent-edu-input" id="educationInput" placeholder="学历(如本科)" oninput="onSearchInput()">
+            </div>
+            <div class="talent-filter-row">
+                <div class="talent-filter-group">
+                    <span class="talent-filter-label">状态：</span>
+                    <button class="hr-filter-btn active" data-status="" onclick="filterByStatus(this, '')">全部</button>
+                    <button class="hr-filter-btn" data-status="uploaded" onclick="filterByStatus(this, 'uploaded')">已上传</button>
+                    <button class="hr-filter-btn" data-status="parsed" onclick="filterByStatus(this, 'parsed')">已解析</button>
+                    <button class="hr-filter-btn" data-status="interviewing" onclick="filterByStatus(this, 'interviewing')">面试中</button>
+                    <button class="hr-filter-btn" data-status="interview_finished" onclick="filterByStatus(this, 'interview_finished')">面试完成</button>
+                    <button class="hr-filter-btn" data-status="evaluated" onclick="filterByStatus(this, 'evaluated')">已评估</button>
+                </div>
+                <div class="talent-filter-group">
+                    <span class="talent-filter-label">面试：</span>
+                    <button class="hr-filter-btn active" data-interview="" onclick="filterByInterview(this, '')">全部</button>
+                    <button class="hr-filter-btn" data-interview="none" onclick="filterByInterview(this, 'none')">未面试</button>
+                    <button class="hr-filter-btn" data-interview="ongoing" onclick="filterByInterview(this, 'ongoing')">进行中</button>
+                    <button class="hr-filter-btn" data-interview="completed" onclick="filterByInterview(this, 'completed')">已完成</button>
+                </div>
+                <div class="talent-filter-group">
+                    <span class="talent-filter-label">评估：</span>
+                    <button class="hr-filter-btn active" data-eval="" onclick="filterByEval(this, '')">全部</button>
+                    <button class="hr-filter-btn" data-eval="yes" onclick="filterByEval(this, 'yes')">有评估</button>
+                    <button class="hr-filter-btn" data-eval="no" onclick="filterByEval(this, 'no')">无评估</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主体：左右布局 -->
+        <div class="talent-main">
+            <!-- 左侧：候选人列表 -->
+            <div class="talent-list-panel">
+                <div class="talent-list-header">
+                    <h3 class="talent-panel-title">候选人列表</h3>
+                    <span class="talent-count-badge" id="listCount">0</span>
+                </div>
+                <div class="talent-list" id="talentList">
+                    <div class="hr-empty-state">
+                        <div class="hr-empty-state-icon">⏳</div>
+                        <div class="hr-empty-state-text">加载中...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：候选人详情 -->
+            <div class="talent-detail-panel" id="talentDetail">
+                <div class="hr-empty-state">
+                    <div class="hr-empty-state-icon">👈</div>
+                    <div class="hr-empty-state-text">请从左侧选择候选人查看详情</div>
+                    <div class="hr-empty-state-desc">所有数据来自候选人已上传/已生成的记录</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-talent.js"></script>
+    <script>
+        function showComingSoon(moduleName) {
+            alert(moduleName + '模块将在Sprint 4.4开放，敬请期待');
+        }
+    </script>
+</body>
+</html>

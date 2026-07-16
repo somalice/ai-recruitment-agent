@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - AI招聘平台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘平台</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/login" class="nav-link">🔑 登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo">📝</div>
+                <h1 class="login-title">AI招聘平台</h1>
+                <p class="login-subtitle">注册成为候选人</p>
+            </div>
+
+            <div class="login-error" id="registerError"></div>
+
+            <form id="registerForm" autocomplete="off">
+                <div class="form-group">
+                    <label class="form-label" for="username">用户名</label>
+                    <input
+                        type="text"
+                        id="username"
+                        name="username"
+                        class="form-input"
+                        placeholder="请输入用户名"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">密码</label>
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        class="form-input"
+                        placeholder="请输入密码"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirmPassword">确认密码</label>
+                    <input
+                        type="password"
+                        id="confirmPassword"
+                        name="confirmPassword"
+                        class="form-input"
+                        placeholder="请再次输入密码"
+                        autocomplete="new-password"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="email">邮箱（可选）</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        class="form-input"
+                        placeholder="请输入邮箱（选填）"
+                        autocomplete="email"
+                    >
+                </div>
+
+                <button type="submit" class="login-btn" id="registerBtn">
+                    <span id="registerBtnText">注 册</span>
+                </button>
+            </form>
+
+            <div class="login-footer-link">
+                <a href="/login">已有账号？去登录</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const registerForm = document.getElementById('registerForm');
+        const registerBtn = document.getElementById('registerBtn');
+        const registerBtnText = document.getElementById('registerBtnText');
+        const registerError = document.getElementById('registerError');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        function showError(message) {
+            registerError.textContent = message;
+            registerError.classList.add('show');
+            usernameInput.classList.add('error');
+            passwordInput.classList.add('error');
+        }
+
+        function clearError() {
+            registerError.classList.remove('show');
+            usernameInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+        }
+
+        function setLoading(loading) {
+            registerBtn.disabled = loading;
+            registerBtnText.textContent = loading ? '注册中...' : '注 册';
+        }
+
+        registerForm.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            clearError();
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            const email = document.getElementById('email').value.trim();
+
+            if (!username) {
+                showError('用户名不能为空');
+                return;
+            }
+
+            if (!password) {
+                showError('密码不能为空');
+                return;
+            }
+
+            if (password.length < 6) {
+                showError('密码至少需要6位');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('两次输入的密码不一致');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        username: username, 
+                        password: password,
+                        email: email
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('注册成功！即将跳转到登录页面');
+                    window.location.href = '/login';
+                } else {
+                    showError(data.message || '注册失败');
+                }
+            } catch (error) {
+                showError('网络异常，请稍后重试');
+                console.error('Register error:', error);
+            } finally {
+                setLoading(false);
+            }
+        });
+
+        usernameInput.addEventListener('input', clearError);
+        passwordInput.addEventListener('input', clearError);
+    </script>
+</body>
+</html>

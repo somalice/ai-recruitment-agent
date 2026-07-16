@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR工作台 - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link active">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hr-dashboard-container">
+        <header class="hr-dashboard-header">
+            <div class="hr-welcome-content">
+                <div class="hr-welcome-greeting" id="welcomeGreeting">欢迎HR登录</div>
+                <div class="hr-welcome-subtitle" id="welcomeSubtitle">这是您的招聘管理工作台</div>
+            </div>
+            <div class="hr-user-card">
+                <div class="hr-user-avatar">👤</div>
+                <div class="hr-user-info">
+                    <h4>
+                        <span id="userName">-</span>
+                        <span class="role-badge-hr">HR</span>
+                    </h4>
+                    <p id="userRole">招聘管理人员</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="hr-actions">
+            <a href="javascript:void(0)" class="hr-action-btn primary" id="refreshBtn">🔄 刷新数据</a>
+            <a href="/login" class="hr-action-btn secondary">🔑 切换账号</a>
+        </div>
+
+        <h2 class="hr-section-title">招聘业务模块</h2>
+        <div class="hr-modules-grid" id="modulesGrid">
+            <div class="empty-state" style="grid-column: 1/-1; text-align:center; padding:40px; color:#999;">
+                <div style="font-size:2rem; margin-bottom:10px;">⏳</div>
+                <p>加载中...</p>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-content">
+                <p>© 2026 AI智能招聘系统 · HR Dashboard</p>
+                <p class="footer-tech">技术栈：Python · Flask · SQLAlchemy</p>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboard();
+            bindLogout();
+            bindRefresh();
+        });
+
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/hr/dashboard', { cache: 'no-cache' });
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+                if (response.status === 403) {
+                    showError('当前账号无权限访问HR工作台');
+                    return;
+                }
+                const data = await response.json();
+                if (data.success) {
+                    renderDashboard(data.data);
+                } else {
+                    showError(data.error || '加载失败');
+                }
+            } catch (error) {
+                console.error('Load dashboard error:', error);
+                showError('网络异常，请稍后重试');
+            }
+        }
+
+        function renderDashboard(data) {
+            if (data.welcome) {
+                document.getElementById('welcomeGreeting').textContent = data.welcome.greeting;
+                document.getElementById('welcomeSubtitle').textContent = data.welcome.subtitle;
+            }
+            if (data.user) {
+                document.getElementById('userName').textContent = data.user.username;
+            }
+            renderModules(data.modules || []);
+        }
+
+        function renderModules(modules) {
+            const container = document.getElementById('modulesGrid');
+            if (modules.length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column:1/-1; text-align:center; padding:40px; color:#999;">
+                        <div style="font-size:2rem; margin-bottom:10px;">📭</div>
+                        <p>暂无可用模块</p>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = modules.map(mod => {
+                if (mod.key === 'matching') {
+                    return `
+                        <a href="/hr/matching" class="hr-module-card available" style="text-decoration:none;color:inherit;">
+                            <div class="hr-module-icon">${mod.icon}</div>
+                            <div class="hr-module-title">${mod.title}</div>
+                            <div class="hr-module-desc">${mod.desc}</div>
+                            <span class="hr-module-status">可使用 →</span>
+                        </a>
+                    `;
+                }
+                if (mod.available && mod.route) {
+                    return `
+                        <a href="${mod.route}" class="hr-module-card available" style="text-decoration:none;color:inherit;">
+                            <div class="hr-module-icon">${mod.icon}</div>
+                            <div class="hr-module-title">${mod.title}</div>
+                            <div class="hr-module-desc">${mod.desc}</div>
+                            <span class="hr-module-status">可使用 →</span>
+                        </a>
+                    `;
+                }
+                return `
+                    <div class="hr-module-card">
+                        <div class="hr-module-icon">${mod.icon}</div>
+                        <div class="hr-module-title">${mod.title}</div>
+                        <div class="hr-module-desc">${mod.desc}</div>
+                        <span class="hr-module-status coming">即将开放</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function showError(message) {
+            const container = document.getElementById('modulesGrid');
+            container.innerHTML = `
+                <div style="grid-column:1/-1; text-align:center; padding:40px; color:#c53030;">
+                    <div style="font-size:2rem; margin-bottom:10px;">⚠️</div>
+                    <p>${message}</p>
+                </div>
+            `;
+        }
+
+        async function bindLogout() {
+            const logoutBtn = document.getElementById('logoutBtn');
+            logoutBtn.addEventListener('click', async function() {
+                if (!confirm('确定要退出登录吗？')) return;
+                try {
+                    await fetch('/api/auth/logout', { method: 'POST' });
+                } catch (e) {
+                    // 忽略网络错误，直接跳转
+                }
+                window.location.href = '/login';
+            });
+        }
+
+        function bindRefresh() {
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                loadDashboard();
+            });
+        }
+
+        function showModuleTip(moduleName) {
+            const container = document.getElementById('modulesGrid');
+            container.innerHTML = `
+                <div style="grid-column:1/-1; text-align:center; padding:40px; color:#667eea;">
+                    <div style="font-size:2.5rem; margin-bottom:15px;">🚧</div>
+                    <h3 style="margin:0 0 10px; font-size:1.2rem;">${moduleName}模块</h3>
+                    <p style="margin:0; color:#999;">该模块将在后续阶段开放，敬请期待</p>
+                    <p style="margin:10px 0 0; font-size:0.85rem; color:#bbb;">遵循企业级招聘业务流程：岗位管理 → 人才库 → 岗位匹配 → 面试管理</p>
+                </div>
+            `;
+            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    </script>
+</body>
+</html>

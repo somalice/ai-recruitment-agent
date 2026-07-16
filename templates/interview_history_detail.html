@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试详情 - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <style>
+        .detail-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .detail-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .detail-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .detail-subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .chat-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .chat-messages {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            display: flex;
+            gap: 15px;
+        }
+
+        .message-assistant {
+            justify-content: flex-start;
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .avatar-assistant {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .avatar-user {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 16px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .message-assistant .message-content {
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+            color: #333;
+            border-radius: 0 16px 16px 16px;
+            border-left: 4px solid #667eea;
+        }
+
+        .message-user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 16px 0 16px 16px;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            margin-top: 5px;
+        }
+
+        .message-assistant .message-time {
+            text-align: left;
+        }
+
+        .message-user .message-time {
+            text-align: right;
+        }
+
+        .question-type-tag {
+            display: inline-block;
+            padding: 3px 10px;
+            background: #f0f0ff;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .session-info {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+        }
+
+        .session-info p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .session-info strong {
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-completed {
+            background: #faf5ff;
+            color: #553c9a;
+        }
+
+        .status-in_progress, .status-ongoing {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-created {
+            background: #ebf8ff;
+            color: #2c5282;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 10px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            padding: 10px 25px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ff;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 600px) {
+            .detail-container {
+                padding: 15px;
+            }
+
+            .detail-header {
+                padding: 20px;
+            }
+
+            .detail-title {
+                font-size: 1.4rem;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/consult" class="nav-link">💬 智能咨询</a>
+                <a href="/resume" class="nav-link">📄 简历中心</a>
+                <a href="/interview" class="nav-link">🎯 AI面试</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="detail-container">
+        <header class="detail-header">
+            <div class="detail-title">📋 面试详情</div>
+            <div class="detail-subtitle">查看完整的面试聊天记录</div>
+        </header>
+
+        <div class="content-card">
+            <div class="card-header">
+                <h3>面试信息</h3>
+                <span class="status-badge" id="sessionStatus">加载中...</span>
+            </div>
+            <div class="card-body">
+                <div id="sessionInfo" class="session-info">
+                    <div class="loading-spinner"></div>
+                </div>
+                
+                <div id="chatContainer" class="chat-container">
+                    <div class="empty-state">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="actionButtons">
+                    <a href="/interview/history" class="btn-secondary">返回列表</a>
+                    <a href="/interview" class="btn-primary">开始新面试</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const sessionId = parseInt(window.location.pathname.split('/').pop());
+            loadSessionDetail(sessionId);
+        });
+
+        function loadSessionDetail(sessionId) {
+            fetch(`/api/candidate/interview/history/${sessionId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderSessionInfo(data.session);
+                        renderChatMessages(data.messages);
+                    } else {
+                        document.getElementById('sessionInfo').innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-icon">❌</div>
+                                <h3>获取详情失败</h3>
+                                <p>${data.error}</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('sessionInfo').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">❌</div>
+                            <h3>网络错误</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function renderSessionInfo(session) {
+            const statusBadge = document.getElementById('sessionStatus');
+            statusBadge.className = `status-badge ${getStatusClass(session.status)}`;
+            statusBadge.textContent = getStatusText(session.status);
+
+            document.getElementById('sessionInfo').innerHTML = `
+                <p><strong>面试ID：</strong>#${session.id}</p>
+                <p><strong>状态：</strong>${getStatusText(session.status)}</p>
+                <p><strong>进度：</strong>${session.current_question_no}/${session.total_questions} 题</p>
+                <p><strong>开始时间：</strong>${formatDateTime(session.started_at)}</p>
+                <p><strong>结束时间：</strong>${formatDateTime(session.finished_at) || '未结束'}</p>
+            `;
+            
+            const actionButtons = document.getElementById('actionButtons');
+            const isOngoing = session.status === 'ongoing' || session.status === 'in_progress';
+            
+            if (isOngoing) {
+                actionButtons.innerHTML = `
+                    <a href="/interview/history" class="btn-secondary">返回列表</a>
+                    <a href="/interview" class="btn-primary">继续面试</a>
+                    <a href="/interview" class="btn-secondary">开始新面试</a>
+                `;
+            } else {
+                const isCompleted = session.status === 'completed';
+                if (isCompleted) {
+                    actionButtons.innerHTML = `
+                        <a href="/interview/history" class="btn-secondary">返回列表</a>
+                        <a href="/evaluation/report/${session.id}" class="btn-primary">查看评估报告</a>
+                        <a href="/interview" class="btn-secondary">开始新面试</a>
+                    `;
+                } else {
+                    actionButtons.innerHTML = `
+                        <a href="/interview/history" class="btn-secondary">返回列表</a>
+                        <a href="/interview" class="btn-primary">开始新面试</a>
+                    `;
+                }
+            }
+        }
+
+        function renderChatMessages(messages) {
+            const container = document.getElementById('chatContainer');
+            
+            if (!messages || messages.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">💬</div>
+                        <h3>暂无聊天记录</h3>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="chat-messages">
+                    ${messages.map(msg => `
+                        <div class="message message-${msg.role}">
+                            <div class="avatar avatar-${msg.role}">
+                                ${msg.role === 'assistant' ? '🤖' : '👤'}
+                            </div>
+                            <div class="message-content-wrapper">
+                                ${msg.role === 'assistant' && msg.question_type ? `<span class="question-type-tag">${msg.question_type}</span>` : ''}
+                                <div class="message-content">${formatContent(msg.content)}</div>
+                                <div class="message-time">${formatDateTime(msg.created_at)}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function formatContent(content) {
+            return content.replace(/\n/g, '<br>');
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'created': 'status-created',
+                'in_progress': 'status-in_progress',
+                'ongoing': 'status-ongoing',
+                'completed': 'status-completed'
+            };
+            return classes[status] || 'status-created';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'created': '已创建',
+                'in_progress': '进行中',
+                'ongoing': '进行中',
+                'completed': '已完成'
+            };
+            return texts[status] || status;
+        }
+    </script>
+    <script src="/static/auth-role.js"></script>
+</body>
+</html>

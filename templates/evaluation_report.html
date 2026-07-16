@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>评估报告 - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <style>
+        .report-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .report-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .report-subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .score-overview {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            padding: 30px 0;
+        }
+
+        .score-card {
+            text-align: center;
+            padding: 25px 35px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+            border-radius: 16px;
+            min-width: 140px;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .overall-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .overall-score .score-value,
+        .overall-score .score-label {
+            color: white;
+        }
+
+        .score-bar {
+            height: 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .score-fill.technical {
+            background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+        }
+
+        .score-fill.project {
+            background: linear-gradient(90deg, #4299e1 0%, #3182ce 100%);
+        }
+
+        .score-fill.communication {
+            background: linear-gradient(90deg, #ed8936 0%, #dd6b20 100%);
+        }
+
+        .score-fill.overall {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .score-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .score-detail:last-child {
+            margin-bottom: 0;
+        }
+
+        .score-detail-label {
+            font-size: 0.95rem;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .score-detail-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .analysis-section {
+            margin-bottom: 20px;
+        }
+
+        .analysis-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .analysis-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .analysis-title.strengths {
+            background: #f0fff4;
+            color: #2f855a;
+        }
+
+        .analysis-title.weaknesses {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .analysis-title.suggestions {
+            background: #ebf8ff;
+            color: #2b6cb0;
+        }
+
+        .analysis-content {
+            padding: 15px 20px;
+            background: #f8f9ff;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #4a5568;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            padding: 12px 30px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ff;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .report-meta {
+            background: #f8f9ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .report-meta p {
+            margin: 0;
+            color: #666;
+        }
+
+        .report-meta strong {
+            color: #333;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-generated {
+            background: #f0fff4;
+            color: #2f855a;
+        }
+
+        .status-failed {
+            background: #fff5f5;
+            color: #c53030;
+        }
+
+        .regenerate-btn {
+            background: #ed8936;
+        }
+
+        .regenerate-btn:hover {
+            background: #dd6b20;
+        }
+
+        @media (max-width: 600px) {
+            .report-container {
+                padding: 15px;
+            }
+
+            .report-header {
+                padding: 20px;
+            }
+
+            .report-title {
+                font-size: 1.4rem;
+            }
+
+            .score-overview {
+                gap: 15px;
+            }
+
+            .score-card {
+                padding: 20px;
+                min-width: 120px;
+            }
+
+            .score-value {
+                font-size: 2rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-secondary {
+                width: 100%;
+                text-align: center;
+            }
+
+            .report-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/consult" class="nav-link">💬 智能咨询</a>
+                <a href="/resume" class="nav-link">📄 简历中心</a>
+                <a href="/interview" class="nav-link">🎯 AI面试</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="report-container">
+        <header class="report-header">
+            <div class="report-title">📊 面试评估报告</div>
+            <div class="report-subtitle">基于您的模拟面试表现进行综合评估</div>
+        </header>
+
+        <div class="content-card">
+            <div class="card-header">
+                <h3>📋 报告信息</h3>
+                <span class="status-badge" id="reportStatus">加载中...</span>
+            </div>
+            <div class="card-body">
+                <div id="reportMeta" class="report-meta">
+                    <div class="loading-spinner"></div>
+                </div>
+
+                <div id="reportContent">
+                    <div class="empty-state">
+                        <div class="loading-spinner"></div>
+                        <p>正在加载评估报告...</p>
+                    </div>
+                </div>
+
+                <div class="action-buttons" id="actionButtons">
+                    <a href="/interview/history" class="btn-secondary">返回面试记录</a>
+                    <a href="/interview" class="btn-primary">开始新面试</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const interviewId = parseInt(window.location.pathname.split('/').pop());
+            loadReport(interviewId);
+        });
+
+        function loadReport(interviewId) {
+            fetch(`/api/candidate/evaluation/${interviewId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderReport(data.report);
+                    } else {
+                        document.getElementById('reportContent').innerHTML = `
+                            <div class="empty-state">
+                                <div class="empty-icon">❌</div>
+                                <h3>评估报告不存在</h3>
+                                <p>${data.error}</p>
+                                <button class="btn-primary" onclick="generateReport(${interviewId})" style="margin-top: 20px;">生成评估报告</button>
+                            </div>
+                        `;
+                        document.getElementById('actionButtons').style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('reportContent').innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">❌</div>
+                            <h3>网络错误</h3>
+                            <p>${error.message}</p>
+                        </div>
+                    `;
+                });
+        }
+
+        function generateReport(interviewId) {
+            const contentDiv = document.getElementById('reportContent');
+            contentDiv.innerHTML = `
+                <div class="empty-state">
+                    <div class="loading-spinner"></div>
+                    <p>正在生成评估报告，请稍候...</p>
+                </div>
+            `;
+
+            fetch(`/api/candidate/evaluation/generate/${interviewId}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    renderReport(data.report);
+                } else {
+                    contentDiv.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">❌</div>
+                            <h3>生成失败</h3>
+                            <p>${data.error}</p>
+                            <button class="btn-primary" onclick="generateReport(${interviewId})" style="margin-top: 20px;">重新生成</button>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                contentDiv.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">❌</div>
+                        <h3>网络错误</h3>
+                        <p>${error.message}</p>
+                        <button class="btn-primary" onclick="generateReport(${interviewId})" style="margin-top: 20px;">重新生成</button>
+                    </div>
+                `;
+            });
+        }
+
+        function renderReport(report) {
+            const statusBadge = document.getElementById('reportStatus');
+            statusBadge.className = `status-badge ${report.status === 'generated' ? 'status-generated' : 'status-failed'}`;
+            statusBadge.textContent = report.status === 'generated' ? '已生成' : '生成失败';
+
+            document.getElementById('reportMeta').innerHTML = `
+                <p><strong>报告ID：</strong>#${report.id}</p>
+                <p><strong>面试ID：</strong>#${report.interview_id}</p>
+                <p><strong>生成时间：</strong>${formatDateTime(report.created_at)}</p>
+            `;
+
+            if (report.status === 'failed') {
+                document.getElementById('reportContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">❌</div>
+                        <h3>评估报告生成失败</h3>
+                        <p>${report.error_message || '未知错误'}</p>
+                        <button class="btn-primary regenerate-btn" onclick="generateReport(${report.interview_id})" style="margin-top: 20px;">重新生成报告</button>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('reportContent').innerHTML = `
+                <div class="score-overview">
+                    <div class="score-card">
+                        <div class="score-value">${report.technical_score}</div>
+                        <div class="score-label">技术能力</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value">${report.project_score}</div>
+                        <div class="score-label">项目能力</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-value">${report.communication_score}</div>
+                        <div class="score-label">表达能力</div>
+                    </div>
+                    <div class="score-card overall-score">
+                        <div class="score-value">${report.overall_score}</div>
+                        <div class="score-label">综合评分</div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 25px 0 15px; color: #333;">📈 评分详情</h4>
+                
+                <div class="score-detail">
+                    <span class="score-detail-label">技术能力</span>
+                    <span class="score-detail-value">${report.technical_score}/100</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill technical" style="width: ${report.technical_score}%"></div>
+                </div>
+
+                <div class="score-detail">
+                    <span class="score-detail-label">项目能力</span>
+                    <span class="score-detail-value">${report.project_score}/100</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill project" style="width: ${report.project_score}%"></div>
+                </div>
+
+                <div class="score-detail">
+                    <span class="score-detail-label">表达能力</span>
+                    <span class="score-detail-value">${report.communication_score}/100</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill communication" style="width: ${report.communication_score}%"></div>
+                </div>
+
+                <div class="score-detail">
+                    <span class="score-detail-label">综合评分</span>
+                    <span class="score-detail-value">${report.overall_score}/100</span>
+                </div>
+                <div class="score-bar">
+                    <div class="score-fill overall" style="width: ${report.overall_score}%"></div>
+                </div>
+
+                <h4 style="margin: 30px 0 20px; color: #333;">💡 评估分析</h4>
+
+                <div class="analysis-section">
+                    <div class="analysis-title strengths">
+                        <span>🌟</span>
+                        <span>优势分析</span>
+                    </div>
+                    <div class="analysis-content">${formatContent(report.strengths || '暂无')}</div>
+                </div>
+
+                <div class="analysis-section">
+                    <div class="analysis-title weaknesses">
+                        <span>⚠️</span>
+                        <span>不足分析</span>
+                    </div>
+                    <div class="analysis-content">${formatContent(report.weaknesses || '暂无')}</div>
+                </div>
+
+                <div class="analysis-section">
+                    <div class="analysis-title suggestions">
+                        <span>📝</span>
+                        <span>提升建议</span>
+                    </div>
+                    <div class="analysis-content">${formatContent(report.suggestions || '暂无')}</div>
+                </div>
+
+                ${report.evaluation_content ? `
+                    <h4 style="margin: 30px 0 20px; color: #333;">📋 完整评估内容</h4>
+                    <div class="analysis-content">${formatContent(report.evaluation_content)}</div>
+                ` : ''}
+            `;
+        }
+
+        function formatDateTime(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function formatContent(content) {
+            return content.replace(/\n/g, '<br>');
+        }
+    </script>
+    <script src="/static/auth-role.js"></script>
+</body>
+</html>

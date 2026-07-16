@@ -1,0 +1,647 @@
+/* HR人才库页面样式 - Phase 4.3 */
+
+.talent-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ========== 顶部统计 ========== */
+.talent-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.talent-stats .hr-stat-card {
+    flex: 1;
+}
+
+.talent-stats .hr-stat-card.parsed .hr-stat-number {
+    color: #4299e1;
+}
+
+.talent-stats .hr-stat-card.interviewing .hr-stat-number {
+    color: #ed8936;
+}
+
+.talent-stats .hr-stat-card.finished .hr-stat-number {
+    color: #9f7aea;
+}
+
+.talent-stats .hr-stat-card.evaluated .hr-stat-number {
+    color: #48bb78;
+}
+
+/* ========== 搜索与筛选栏 ========== */
+.talent-toolbar {
+    background: #fff;
+    border-radius: 8px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+.talent-search-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.talent-search-input {
+    flex: 1;
+    min-width: 280px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.talent-exp-input,
+.talent-edu-input {
+    width: 180px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.talent-search-input:focus,
+.talent-exp-input:focus,
+.talent-edu-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.talent-filter-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.talent-filter-group {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.talent-filter-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #4a5568;
+    white-space: nowrap;
+}
+
+.talent-filter-group .hr-filter-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+}
+
+/* ========== 主体左右布局 ========== */
+.talent-main {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* ========== 左侧列表 ========== */
+.talent-list-panel {
+    width: 380px;
+    flex-shrink: 0;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.talent-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    background: #fafbfc;
+}
+
+.talent-panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0;
+}
+
+.talent-count-badge {
+    background: #ebf4ff;
+    color: #5a67d8;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.talent-list {
+    max-height: 720px;
+    overflow-y: auto;
+}
+
+/* 候选人卡片 */
+.talent-card {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f0;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-left: 3px solid transparent;
+}
+
+.talent-card:hover {
+    background: #f7fafc;
+}
+
+.talent-card.active {
+    background: #ebf4ff;
+    border-left-color: #667eea;
+}
+
+.talent-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.talent-card-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.talent-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: #4a5568;
+    flex-shrink: 0;
+}
+
+.talent-name-text {
+    font-size: 15px;
+    font-weight: 600;
+    color: #1a202c;
+}
+
+.talent-card-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.talent-status-uploaded {
+    background: #feebc8;
+    color: #c05621;
+}
+
+.talent-status-parsed {
+    background: #ebf4ff;
+    color: #2b6cb0;
+}
+
+.talent-status-interviewing {
+    background: #feebc8;
+    color: #c05621;
+}
+
+.talent-status-interview_finished {
+    background: #e9d8fd;
+    color: #6b46c1;
+}
+
+.talent-status-evaluated {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.talent-card-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+}
+
+.talent-card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.talent-card-skills {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.talent-card-skill-tag {
+    padding: 2px 8px;
+    background: #ebf4ff;
+    color: #5a67d8;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.talent-card-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #a0aec0;
+}
+
+.talent-card-interview-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+}
+
+.talent-card-interview-badge.none {
+    background: #f0f0f0;
+    color: #a0aec0;
+}
+
+.talent-card-interview-badge.ongoing {
+    background: #feebc8;
+    color: #c05621;
+}
+
+.talent-card-interview-badge.completed {
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.talent-card-eval-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    background: #c6f6d5;
+    color: #276749;
+}
+
+.talent-card-eval-badge.none {
+    background: #f0f0f0;
+    color: #a0aec0;
+}
+
+/* ========== 右侧详情 ========== */
+.talent-detail-panel {
+    flex: 1;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    min-height: 600px;
+}
+
+.talent-detail-content {
+    padding: 28px;
+}
+
+.talent-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #f0f0f0;
+    margin-bottom: 24px;
+}
+
+.talent-detail-title-area {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.talent-detail-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #667eea;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.talent-detail-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 6px 0;
+}
+
+.talent-detail-subtitle {
+    font-size: 13px;
+    color: #718096;
+}
+
+.talent-detail-section {
+    margin-bottom: 28px;
+}
+
+.talent-detail-section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 14px 0;
+    padding-left: 10px;
+    border-left: 3px solid #667eea;
+}
+
+/* 基础信息网格 */
+.talent-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px 24px;
+}
+
+.talent-info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.talent-info-label {
+    color: #718096;
+    min-width: 70px;
+}
+
+.talent-info-value {
+    color: #2d3748;
+    font-weight: 500;
+}
+
+/* 技能标签 */
+.talent-skills-list {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.talent-skill-tag {
+    padding: 5px 12px;
+    background: #ebf4ff;
+    color: #5a67d8;
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+/* 项目/工作经历卡片 */
+.talent-exp-card {
+    background: #f7fafc;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-left: 3px solid #e2e8f0;
+}
+
+.talent-exp-card:last-child {
+    margin-bottom: 0;
+}
+
+.talent-exp-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+    margin: 0 0 4px 0;
+}
+
+.talent-exp-meta {
+    font-size: 12px;
+    color: #718096;
+    margin-bottom: 6px;
+}
+
+.talent-exp-desc {
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.6;
+}
+
+/* 简历文件区 */
+.talent-resume-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 16px;
+    background: #f7fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.talent-resume-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.talent-resume-icon {
+    font-size: 28px;
+}
+
+.talent-resume-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2d3748;
+    margin: 0 0 4px 0;
+}
+
+.talent-resume-meta {
+    font-size: 12px;
+    color: #a0aec0;
+}
+
+.talent-resume-actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* 面试记录 */
+.talent-interview-box {
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.talent-interview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.talent-interview-row:last-child {
+    margin-bottom: 0;
+}
+
+.talent-interview-label {
+    color: #718096;
+}
+
+.talent-interview-value {
+    color: #2d3748;
+    font-weight: 500;
+}
+
+/* 评估报告 */
+.talent-eval-box {
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.talent-eval-scores {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.talent-eval-score-card {
+    background: #fff;
+    border-radius: 6px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid #e2e8f0;
+}
+
+.talent-eval-score-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 4px;
+}
+
+.talent-eval-score-label {
+    font-size: 12px;
+    color: #718096;
+}
+
+.talent-eval-score-card.overall .talent-eval-score-value {
+    color: #48bb78;
+}
+
+.talent-eval-summary {
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.7;
+    margin-top: 10px;
+}
+
+/* 简历分析报告区 */
+.talent-report-box {
+    padding: 16px;
+    background: #f7fafc;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.talent-report-summary {
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.7;
+    margin-bottom: 10px;
+}
+
+.talent-report-summary:last-child {
+    margin-bottom: 0;
+}
+
+.talent-report-label {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.talent-report-content {
+    font-size: 13px;
+    color: #4a5568;
+    line-height: 1.7;
+    white-space: pre-wrap;
+}
+
+/* 空状态提示 */
+.talent-detail-empty {
+    text-align: center;
+    padding: 30px 20px;
+    color: #a0aec0;
+    font-size: 13px;
+}
+
+.talent-detail-empty-icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+/* 滚动条美化 */
+.talent-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.talent-list::-webkit-scrollbar-track {
+    background: #f7fafc;
+}
+
+.talent-list::-webkit-scrollbar-thumb {
+    background: #cbd5e0;
+    border-radius: 3px;
+}
+
+.talent-list::-webkit-scrollbar-thumb:hover {
+    background: #a0aec0;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+    .talent-main {
+        flex-direction: column;
+    }
+
+    .talent-list-panel {
+        width: 100%;
+    }
+
+    .talent-list {
+        max-height: 400px;
+    }
+
+    .talent-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .talent-eval-scores {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

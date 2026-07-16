@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面试记录 - AI招聘系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <style>
+        .history-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .history-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+        }
+
+        .history-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .history-subtitle {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .content-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            padding: 20px 25px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #333;
+        }
+
+        .card-body {
+            padding: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 30px;
+            color: #999;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+
+        .history-list {
+            padding: 0;
+        }
+
+        .history-item {
+            padding: 20px 25px;
+            border-bottom: 1px solid #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: #f8f9ff;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-info {
+            flex: 1;
+        }
+
+        .history-info h4 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .history-info p {
+            margin: 4px 0;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .history-meta {
+            text-align: right;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .status-completed {
+            background: #faf5ff;
+            color: #553c9a;
+        }
+
+        .status-in_progress, .status-ongoing {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .status-created, .status-waiting {
+            background: #ebf8ff;
+            color: #2c5282;
+        }
+
+        .status-processing {
+            background: #feebc8;
+            color: #c1580b;
+        }
+
+        .status-abandoned {
+            background: #fed7d7;
+            color: #9b2c2c;
+        }
+
+        .status-expired {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            padding: 8px 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #f56565;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-secondary {
+            display: inline-block;
+            padding: 8px 20px;
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .btn-secondary:hover {
+            background: #f0f0ff;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 500;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+
+        .toast-success {
+            background: #48bb78;
+        }
+
+        .toast-error {
+            background: #f56565;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .history-container {
+                padding: 15px;
+            }
+
+            .history-header {
+                padding: 20px;
+            }
+
+            .history-title {
+                font-size: 1.4rem;
+            }
+
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .history-meta {
+                text-align: left;
+                width: 100%;
+            }
+
+            .action-buttons {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .btn-primary, .btn-danger, .btn-secondary {
+                flex: 1;
+                min-width: 100px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统</span>
+            </div>
+            <div class="nav-links">
+                <a href="/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/consult" class="nav-link">💬 智能咨询</a>
+                <a href="/resume" class="nav-link">📄 简历中心</a>
+                <a href="/interview" class="nav-link">🎯 AI面试</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="history-container">
+        <header class="history-header">
+            <div class="history-title">📋 面试记录</div>
+            <div class="history-subtitle">查看您的所有模拟面试记录</div>
+        </header>
+
+        <div class="content-card">
+            <div class="card-header">
+                <h3>面试记录列表</h3>
+                <a href="/interview" class="btn-secondary">开始新面试</a>
+            </div>
+            <div class="card-body" id="historyList">
+                <div class="empty-state">
+                    <div class="empty-icon">🔄</div>
+                    <h3>加载中...</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" style="display: none;"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+        });
+
+        function loadHistory() {
+            fetch('/api/candidate/interview/history')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        renderHistory(data.interviews);
+                    } else {
+                        showToast('加载失败: ' + data.error, 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('网络错误: ' + error.message, 'error');
+                });
+        }
+
+        function renderHistory(interviews) {
+            const container = document.getElementById('historyList');
+            
+            if (!interviews || interviews.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📭</div>
+                        <h3>暂无面试记录</h3>
+                        <p>完成简历分析后可进行模拟面试</p>
+                        <a href="/interview" style="display: inline-block; margin-top: 15px; padding: 10px 25px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; text-decoration: none; font-weight: 600;">开始模拟面试</a>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = interviews.map(interview => {
+                const isOngoing = interview.status === 'ongoing' || interview.status === 'in_progress';
+                const isCompleted = interview.status === 'completed';
+                
+                let actionButtons = '';
+                if (isOngoing) {
+                    actionButtons = `
+                        <a href="/interview" class="btn-primary">继续面试</a>
+                        <a href="/interview/history/${interview.id}" class="btn-secondary">查看详情</a>
+                        <button class="btn-danger" onclick="deleteInterview(${interview.id})">删除</button>
+                    `;
+                } else if (isCompleted) {
+                    actionButtons = `
+                        <a href="/evaluation/report/${interview.id}" class="btn-primary">查看评估报告</a>
+                        <a href="/interview/history/${interview.id}" class="btn-secondary">查看详情</a>
+                        <button class="btn-danger" onclick="deleteInterview(${interview.id})">删除</button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <a href="/interview/history/${interview.id}" class="btn-primary">查看详情</a>
+                        <button class="btn-danger" onclick="deleteInterview(${interview.id})">删除</button>
+                    `;
+                }
+                
+                return `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <h4>面试记录 #${interview.id}</h4>
+                            <p><strong>简历：</strong>${interview.resume_file_name || '未指定'}</p>
+                            ${isOngoing ? `<p><strong>进度：</strong>${interview.answered_count}/${interview.total_questions} 题</p>` : ''}
+                            <p>${formatDate(interview.created_at)}</p>
+                        </div>
+                        <div class="history-meta">
+                            <span class="status-badge ${getStatusClass(interview.status)}">${getStatusText(interview.status)}</span>
+                            <div class="action-buttons">
+                                ${actionButtons}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function deleteInterview(sessionId) {
+            if (!confirm('确定要删除这条面试记录吗？此操作不可撤销。')) {
+                return;
+            }
+
+            fetch(`/api/candidate/interview/history/${sessionId}`, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('删除成功', 'success');
+                    loadHistory();
+                } else {
+                    showToast('删除失败: ' + data.error, 'error');
+                }
+            })
+            .catch(error => {
+                showToast('网络错误: ' + error.message, 'error');
+            });
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'created': 'status-created',
+                'waiting': 'status-waiting',
+                'processing': 'status-processing',
+                'in_progress': 'status-in_progress',
+                'ongoing': 'status-ongoing',
+                'completed': 'status-completed',
+                'abandoned': 'status-abandoned',
+                'expired': 'status-expired'
+            };
+            return classes[status] || 'status-created';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'created': '已创建',
+                'waiting': '等待中',
+                'processing': '处理中',
+                'in_progress': '进行中',
+                'ongoing': '进行中',
+                'completed': '已完成',
+                'abandoned': '已放弃',
+                'expired': '已过期'
+            };
+            return texts[status] || status;
+        }
+
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast toast-${type}`;
+            toast.style.display = 'block';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+    <script src="/static/auth-role.js"></script>
+</body>
+</html>

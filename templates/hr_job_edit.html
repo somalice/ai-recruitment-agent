@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>编辑岗位 - HR工作台</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/auth.css">
+    <link rel="stylesheet" href="/static/hr-job.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <span class="nav-logo">🤖</span>
+                <span class="nav-title">AI招聘系统 · HR端</span>
+            </div>
+            <div class="nav-links">
+                <a href="/hr/dashboard" class="nav-link">🏠 工作台</a>
+                <a href="/hr/jobs" class="nav-link active">📁 岗位管理</a>
+                <a href="/hr/talent" class="nav-link">👥 人才库</a>
+                <a href="/hr/matching" class="nav-link">🎯 岗位匹配</a>
+                <a href="/hr/interview" class="nav-link">📅 面试管理</a>
+                <a href="javascript:void(0)" class="nav-link" id="logoutBtn">🚪 退出登录</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="hr-form-container">
+        <a href="/hr/jobs" class="hr-back-link">← 返回岗位列表</a>
+
+        <div class="hr-form-header">
+            <h1 class="hr-form-title">编辑岗位</h1>
+            <p class="hr-form-subtitle">修改岗位信息，保存后立即生效</p>
+        </div>
+
+        <div class="hr-form-card" id="formCard">
+            <div class="hr-empty-state">
+                <div class="hr-empty-state-icon">⏳</div>
+                <div class="hr-empty-state-text">加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/hr-job.js"></script>
+    <script>
+        const JOB_ID = {{ job_id }};
+        let formLoaded = false;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadJobForEdit();
+            bindLogout();
+        });
+
+        function loadJobForEdit() {
+            fetch(`/api/hr/jobs/${JOB_ID}`)
+                .then(response => {
+                    if (response.status === 401) {
+                        window.location.href = '/login';
+                        return null;
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    if (data && data.success && data.job) {
+                        renderEditForm(data.job);
+                    } else if (data) {
+                        showFormError(data.message || data.error || '加载失败');
+                    }
+                })
+                .catch(error => {
+                    console.error('加载失败:', error);
+                    showFormError('加载失败，请刷新重试');
+                });
+        }
+
+        function renderEditForm(job) {
+            const container = document.getElementById('formCard');
+            currentSkills = Array.isArray(job.required_skills) ? [...job.required_skills] : [];
+
+            container.innerHTML = `
+                <div class="hr-form-group">
+                    <label class="hr-form-label">岗位名称 <span class="required">*</span></label>
+                    <input type="text" class="hr-form-input" id="jobTitle" value="${escapeHtml(job.title || '')}">
+                </div>
+
+                <div class="hr-form-row">
+                    <div class="hr-form-group">
+                        <label class="hr-form-label">所属部门</label>
+                        <input type="text" class="hr-form-input" id="jobDepartment" value="${escapeHtml(job.department || '')}">
+                    </div>
+                    <div class="hr-form-group">
+                        <label class="hr-form-label">经验要求</label>
+                        <select class="hr-form-select" id="jobExperience">
+                            <option value="">不限</option>
+                            <option value="应届生" ${job.experience === '应届生' ? 'selected' : ''}>应届生</option>
+                            <option value="1年以内" ${job.experience === '1年以内' ? 'selected' : ''}>1年以内</option>
+                            <option value="1-3年" ${job.experience === '1-3年' ? 'selected' : ''}>1-3年</option>
+                            <option value="3-5年" ${job.experience === '3-5年' ? 'selected' : ''}>3-5年</option>
+                            <option value="5-10年" ${job.experience === '5-10年' ? 'selected' : ''}>5-10年</option>
+                            <option value="10年以上" ${job.experience === '10年以上' ? 'selected' : ''}>10年以上</option>
+                        </select>
+                    </div>
+                    <div class="hr-form-group">
+                        <label class="hr-form-label">学历要求</label>
+                        <select class="hr-form-select" id="jobEducation">
+                            <option value="">不限</option>
+                            <option value="大专" ${job.education === '大专' ? 'selected' : ''}>大专</option>
+                            <option value="本科" ${job.education === '本科' ? 'selected' : ''}>本科</option>
+                            <option value="硕士" ${job.education === '硕士' ? 'selected' : ''}>硕士</option>
+                            <option value="博士" ${job.education === '博士' ? 'selected' : ''}>博士</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="hr-form-group">
+                    <label class="hr-form-label">技能要求</label>
+                    <div class="hr-skills-input-container">
+                        <input type="text" class="hr-form-input hr-skill-input" id="skillInput" placeholder="输入技能名称，回车添加">
+                        <button type="button" class="hr-add-skill-btn" id="addSkillBtn">➕ 添加</button>
+                    </div>
+                    <div class="hr-skill-tags" id="skillTags"></div>
+                </div>
+
+                <div class="hr-form-group">
+                    <label class="hr-form-label">岗位描述</label>
+                    <textarea class="hr-form-textarea" id="jobDescription">${escapeHtml(job.description || '')}</textarea>
+                </div>
+
+                <div class="hr-form-actions">
+                    <button class="hr-btn hr-btn-secondary" onclick="window.location.href='/hr/jobs'">取消</button>
+                    <button class="hr-btn hr-btn-primary" onclick="onSubmit()">保存修改</button>
+                </div>
+            `;
+
+            bindSkillInput();
+            renderSkillTags();
+            formLoaded = true;
+        }
+
+        function showFormError(message) {
+            const container = document.getElementById('formCard');
+            container.innerHTML = `
+                <div class="hr-empty-state">
+                    <div class="hr-empty-state-icon">⚠️</div>
+                    <div class="hr-empty-state-text" style="color:#e53e3e;">${escapeHtml(message)}</div>
+                </div>
+            `;
+        }
+
+        function onSubmit() {
+            if (!formLoaded) return;
+            submitJobForm(true, JOB_ID);
+        }
+    </script>
+</body>
+</html>
